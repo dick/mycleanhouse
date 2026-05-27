@@ -1,0 +1,3061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyCleanHouse.org</title>
+  <style>
+    :root {
+      --bg: #deedf8;
+      --card: #ffffff;
+      --accent: #6a9fd8;
+      --accent-light: #eef4fb;
+      --text: #2c2c2c;
+      --text-muted: #777;
+      --border: #d8dee6;
+      --done: #b8cad9;
+      --shadow: 0 2px 12px rgba(0,0,0,0.13);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Screens ── */
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+    .screen.active { display: flex; }
+
+    .screen h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+    .screen h1 span { color: var(--text); font-weight: 400; }
+
+    /* ── House logo ── */
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .logo-wrap h1 { margin: 0; }
+    .house-logo { flex-shrink: 0; }
+
+    .screen-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+    }
+
+    /* ── Family Select Screen ── */
+    .family-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      max-width: 600px;
+      width: 100%;
+    }
+
+    .family-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .family-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 16px rgba(106,159,216,0.15);
+      transform: translateY(-2px);
+    }
+
+    .family-card-emoji { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .family-card-name { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.25rem; }
+    .family-card-members { font-size: 0.8rem; color: var(--text-muted); }
+
+    .family-delete-btn {
+      position: absolute; top: 8px; right: 8px; background: none; border: none;
+      color: var(--border); font-size: 0.9rem; cursor: pointer; padding: 0.2rem;
+      transition: color 0.2s; line-height: 1; z-index: 2;
+    }
+    .family-delete-btn:hover { color: #c44; }
+
+    .create-family-card {
+      border-style: dashed;
+      color: var(--accent);
+    }
+    .create-family-card .family-card-emoji { opacity: 0.5; }
+
+    /* ── Create Family Screen ── */
+    .create-form {
+      max-width: 420px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .create-form label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .create-form input, .create-form select {
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: var(--card);
+      outline: none;
+      transition: border 0.2s;
+      width: 100%;
+    }
+
+    .create-form input:focus { border-color: var(--accent); }
+
+    .member-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .member-row input { flex: 1; }
+    .member-row select { width: 100px; }
+    .member-row .emoji-input { width: 60px; text-align: center; font-size: 1.2rem; }
+
+    .remove-member-btn {
+      background: none;
+      border: none;
+      color: #c44;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 0.3rem;
+    }
+
+    .add-member-btn, .submit-family-btn {
+      padding: 0.7rem 1.25rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .add-member-btn {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .submit-family-btn {
+      background: var(--accent);
+      color: white;
+      margin-top: 0.5rem;
+    }
+
+    .submit-family-btn:hover, .add-member-btn:hover { opacity: 0.85; }
+
+    .back-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      margin-bottom: 1.5rem;
+      transition: all 0.2s;
+    }
+    .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Profile Login Screen ── */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .profile-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .profile-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 16px rgba(106,159,216,0.15);
+      transform: translateY(-2px);
+    }
+
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      margin: 0 auto 0.75rem;
+      color: white;
+      font-weight: 700;
+    }
+
+    .profile-card-name {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .profile-card-role {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── App (hidden until login) ── */
+    .app { display: none; position: relative; z-index: 1; }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    header h1 span { color: var(--text); font-weight: 400; }
+    header .logo-wrap { gap: 0.4rem; }
+
+    .current-user {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--accent-light);
+      padding: 0.35rem 0.75rem 0.35rem 0.35rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .current-user .mini-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: white;
+      font-weight: 700;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .stats strong { color: var(--accent); }
+
+    .logout-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .logout-btn:hover {
+      border-color: #c44;
+      color: #c44;
+    }
+
+    .friends-btn {
+      background: var(--accent-light);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--accent);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .friends-btn:hover { background: var(--accent); color: white; }
+    .friends-badge {
+      position: absolute; top: -6px; right: -6px;
+      background: #e74c3c; color: white; border-radius: 50%;
+      width: 16px; height: 16px; font-size: 0.65rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; line-height: 1;
+    }
+
+    /* Friends modal */
+    .modal-card-wide {
+      max-width: 480px !important;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .friends-modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+    .friends-modal-header h3 { font-size: 1.1rem; margin: 0; }
+    .friends-modal-close {
+      background: none; border: none; font-size: 1.3rem; cursor: pointer;
+      color: var(--text-muted); line-height: 1; padding: 0.2rem;
+    }
+    .friends-modal-close:hover { color: var(--text); }
+
+    .container {
+      max-width: 820px;
+      margin: 2rem auto;
+      padding: 1.25rem 1.5rem;
+      position: relative;
+      z-index: 1;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+    }
+
+    /* Add chore form */
+    .add-form {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .add-form input, .add-form select {
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: var(--card);
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .add-form input:focus, .add-form select:focus {
+      border-color: var(--accent);
+    }
+
+    .add-form input[type="text"] { flex: 1; }
+
+    .add-form button {
+      padding: 0.7rem 1.25rem;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      white-space: nowrap;
+    }
+
+    .add-form button:hover { opacity: 0.85; }
+
+    /* Filter tabs */
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .filters button {
+      padding: 0.4rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--card);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-muted);
+    }
+
+    .filters button.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    /* Chore grid */
+    .chore-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem;
+    }
+
+    .chore-item {
+      background: var(--card);
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      aspect-ratio: 1;
+      justify-content: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .chore-item:hover {
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      transform: translateY(-2px);
+    }
+
+    .chore-item.pending-approval {
+      border-color: #e8b931;
+      background: #fdf8e8;
+    }
+
+    .chore-item.approved {
+      opacity: 0.5;
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .chore-item.approved .chore-name { text-decoration: line-through; }
+
+    .chore-icon { font-size: 2.8rem; line-height: 1; margin-bottom: 0.2rem; }
+    .chore-name { font-size: 0.85rem; font-weight: 600; line-height: 1.2; }
+    .chore-meta { font-size: 0.7rem; color: var(--text-muted); }
+
+    .badge {
+      font-size: 0.6rem; font-weight: 600; padding: 0.15rem 0.5rem;
+      border-radius: 12px; text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .badge.once { background: #f0e8f4; color: #6a3a7a; }
+    .badge.daily { background: #e8f0eb; color: #3a6b47; }
+    .badge.weekly { background: #e8ecf4; color: #3a4f7a; }
+    .badge.monthly { background: #f3eae4; color: #7a5c3a; }
+
+    .chore-check-overlay {
+      position: absolute; top: 8px; left: 8px; width: 24px; height: 24px;
+      border: 2px solid var(--border); border-radius: 50%; background: white;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+
+    .chore-item.pending-approval .chore-check-overlay { background: #e8b931; border-color: #e8b931; }
+    .chore-item.pending-approval .chore-check-overlay::after { content: '\u23F3'; font-size: 0.65rem; }
+    .chore-item.approved .chore-check-overlay { background: var(--accent); border-color: var(--accent); }
+    .chore-item.approved .chore-check-overlay::after { content: '\2713'; color: white; font-size: 0.75rem; font-weight: 700; }
+
+    .chore-delete {
+      position: absolute; top: 6px; right: 6px; background: none; border: none;
+      color: var(--border); font-size: 1rem; cursor: pointer; padding: 0.2rem;
+      transition: color 0.2s; line-height: 1; z-index: 2;
+    }
+    .chore-delete:hover { color: #c44; }
+
+    .empty-state {
+      text-align: center; padding: 3rem 1rem; color: var(--text-muted);
+      font-size: 0.95rem; grid-column: 1 / -1;
+    }
+
+    .assignee-picker { position: relative; }
+
+    .assignee-toggle {
+      padding: 0.7rem 1rem; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.95rem; background: var(--card); cursor: pointer; white-space: nowrap;
+      min-width: 120px; text-align: left; transition: border 0.2s;
+    }
+    .assignee-toggle:hover, .assignee-toggle:focus { border-color: var(--accent); }
+
+    .assignee-dropdown {
+      display: none; position: absolute; top: calc(100% + 4px); left: 0;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1); padding: 0.5rem 0; z-index: 100;
+      min-width: 160px;
+    }
+    .assignee-dropdown.open { display: block; }
+
+    .assignee-dropdown label {
+      display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.9rem;
+      font-size: 0.9rem; cursor: pointer; transition: background 0.15s;
+    }
+    .assignee-dropdown label:hover { background: var(--accent-light); }
+    .assignee-dropdown input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+
+    /* Stars on chore cards */
+    .chore-stars { font-size: 0.85rem; letter-spacing: 1px; margin-top: 0.1rem; }
+    .chore-stars .star-filled { color: #f5b731; }
+    .chore-stars .star-empty  { color: var(--border); }
+
+    /* Star scoreboard */
+    .scoreboard { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+
+    .score-card {
+      flex: 1; min-width: 120px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0.75rem 1rem; display: flex; align-items: center;
+      gap: 0.6rem; position: relative;
+    }
+
+    .score-avatar { font-size: 1.4rem; }
+    .score-info { display: flex; flex-direction: column; }
+    .score-name { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+    .score-stars { font-size: 0.85rem; color: #f5b731; font-weight: 700; }
+
+    /* Stars input in form */
+    .stars-picker { display: flex; align-items: center; gap: 0.15rem; padding: 0 0.5rem; }
+    .stars-picker .star-btn {
+      background: none; border: none; font-size: 1.3rem; cursor: pointer;
+      padding: 0; color: var(--border); transition: color 0.15s;
+    }
+    .stars-picker .star-btn.active { color: #f5b731; }
+    .stars-picker .star-btn:hover  { color: #f5b731; }
+
+    .chore-approve {
+      position: absolute; bottom: 6px; right: 6px; background: var(--accent);
+      color: white; border: none; border-radius: 6px; font-size: 0.65rem;
+      font-weight: 700; padding: 0.25rem 0.5rem; cursor: pointer;
+      text-transform: uppercase; letter-spacing: 0.03em; transition: opacity 0.2s; z-index: 2;
+    }
+    .chore-approve:hover { opacity: 0.85; }
+
+    .pending-label {
+      font-size: 0.6rem; color: #b8940a; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+
+    /* Photo on chore card */
+    .chore-photo-thumb {
+      width: 48px; height: 48px; border-radius: 8px; object-fit: cover;
+      border: 2px solid var(--border); cursor: pointer; transition: border-color 0.2s;
+    }
+    .chore-photo-thumb:hover { border-color: var(--accent); }
+
+    .photo-badge {
+      position: absolute; bottom: 8px; left: 8px; font-size: 0.9rem; background: white;
+      border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center;
+      justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    }
+
+    .photo-upload-label {
+      display: flex; align-items: center; gap: 0.3rem; font-size: 0.65rem;
+      color: var(--accent); font-weight: 600; cursor: pointer; text-transform: uppercase;
+      letter-spacing: 0.03em; margin-top: 0.1rem;
+    }
+    .photo-upload-label:hover { text-decoration: underline; }
+
+    /* Submit chore modal */
+    .submit-chore-modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 1000; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .submit-chore-modal.open { display: flex; }
+    .submit-chore-box {
+      background: white; border-radius: 20px; padding: 1.5rem; max-width: 360px; width: 100%;
+      box-shadow: 0 12px 48px rgba(0,0,0,0.2); animation: popIn 0.25s ease;
+    }
+    .submit-chore-box h3 { margin: 0 0 0.25rem; font-size: 1.15rem; color: var(--text); }
+    .submit-chore-chorename { font-weight: 700; color: var(--accent); margin-bottom: 1rem; font-size: 1rem; }
+    .submit-chore-box textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.65rem 0.85rem; font-size: 0.95rem; resize: none;
+      font-family: inherit; outline: none; box-sizing: border-box;
+      transition: border 0.2s; margin-bottom: 1rem;
+    }
+    .submit-chore-box textarea:focus { border-color: var(--accent); }
+    .submit-chore-actions { display: flex; gap: 0.6rem; }
+    .submit-chore-actions button { flex: 1; padding: 0.72rem; border-radius: 10px; font-size: 0.92rem; font-weight: 600; cursor: pointer; border: none; transition: opacity 0.2s; }
+    .submit-chore-actions button:hover { opacity: 0.85; }
+    .submit-btn-plain { background: var(--accent-light); color: var(--accent); }
+    .submit-btn-photo { background: var(--accent); color: white; }
+    .submit-chore-cancel { width: 100%; margin-top: 0.5rem; padding: 0.4rem; border: none; background: none; color: var(--text-muted); cursor: pointer; font-size: 0.88rem; }
+    .chore-comment-display {
+      font-size: 0.82rem; color: var(--text-muted); font-style: italic;
+      margin-top: 0.2rem; display: flex; align-items: flex-start; gap: 0.3rem;
+    }
+
+    /* Lightbox modal */
+    .lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      z-index: 1000; align-items: center; justify-content: center; padding: 2rem;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 90vw; max-height: 80vh; border-radius: 12px; box-shadow: 0 8px 40px rgba(0,0,0,0.3); }
+    .lightbox-close {
+      position: absolute; top: 1.5rem; right: 1.5rem; background: white; border: none;
+      width: 36px; height: 36px; border-radius: 50%; font-size: 1.2rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .kid-banner {
+      background: var(--accent-light); border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.75rem 1rem; margin-bottom: 1.5rem; font-size: 0.9rem;
+      color: var(--accent); text-align: center;
+    }
+
+    /* ── Page tabs ── */
+    .page-tabs {
+      display: flex; gap: 0; margin-bottom: 1.5rem; border: 2px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+    }
+    .page-tabs button {
+      flex: 1; padding: 0.65rem 1rem; border: none; background: var(--card);
+      font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+      color: var(--text-muted);
+    }
+    .page-tabs button.active { background: var(--accent); color: white; }
+    .page-tabs button:not(:last-child) { border-right: 1px solid var(--border); }
+
+    .page-content { display: none; }
+    .page-content.active {
+      display: block;
+    }
+
+    /* ── Leaderboard ── */
+    .leaderboard-list { display: flex; flex-direction: column; gap: 1rem; }
+
+    .lb-section-title {
+      font-size: 0.85rem; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.04em; margin-top: 1.5rem;
+      margin-bottom: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border);
+    }
+    .lb-section-title:first-child { margin-top: 0; }
+
+    .lb-card {
+      background: var(--card); border: 2px solid var(--border); border-radius: 16px;
+      padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 1rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .lb-card.gold { border-color: #f5b731; box-shadow: 0 4px 16px rgba(245,183,49,0.15); }
+
+    .lb-rank { font-size: 1.8rem; min-width: 50px; text-align: center; }
+
+    .lb-avatar {
+      width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 2rem; color: white; flex-shrink: 0;
+    }
+
+    .lb-details { flex: 1; display: flex; flex-direction: column; gap: 0.4rem; }
+    .lb-name { font-weight: 700; font-size: 1.1rem; }
+    .lb-family-tag { font-size: 0.7rem; color: var(--text-muted); }
+
+    .lb-stats {
+      display: flex; gap: 1rem; font-size: 0.8rem; color: var(--text-muted);
+    }
+    .lb-stat-val { font-weight: 700; color: var(--text); }
+
+    .lb-bar-wrap { height: 8px; background: var(--accent-light); border-radius: 4px; overflow: hidden; }
+    .lb-bar {
+      height: 100%; background: linear-gradient(90deg, var(--accent), #f5b731);
+      border-radius: 4px; transition: width 0.5s ease;
+    }
+
+    .lb-stars-total { font-size: 1.3rem; font-weight: 700; color: #f5b731; min-width: 70px; text-align: right; }
+
+    /* ── Friends ── */
+    .friends-section-title {
+      font-size: 0.85rem; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem; border-bottom: 1px solid var(--border);
+    }
+    .friend-card {
+      background: var(--card); border: 2px solid var(--border); border-radius: 14px;
+      padding: 1rem 1.25rem; display: flex; align-items: center; gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .friend-card-emoji { font-size: 1.8rem; flex-shrink: 0; }
+    .friend-card-info { flex: 1; min-width: 0; }
+    .friend-card-name { font-weight: 700; }
+    .friend-card-members { font-size: 0.8rem; color: var(--text-muted); }
+    .friend-btn-row { display: flex; gap: 0.5rem; flex-shrink: 0; }
+    .friend-btn {
+      padding: 0.4rem 0.9rem; border-radius: 20px; border: none; cursor: pointer;
+      font-size: 0.8rem; font-weight: 600; transition: all 0.2s;
+    }
+    .friend-btn.add { background: var(--accent); color: white; }
+    .friend-btn.add:hover { background: #5a8fc8; }
+    .friend-btn.accept { background: #4caf7d; color: white; }
+    .friend-btn.accept:hover { background: #3d9c6e; }
+    .friend-btn.decline, .friend-btn.remove {
+      background: var(--bg); color: var(--text-muted); border: 1px solid var(--border);
+    }
+    .friend-btn.decline:hover, .friend-btn.remove:hover { color: #c44; border-color: #c44; }
+    .friend-btn.pending { background: var(--accent-light); color: var(--accent); cursor: default; }
+
+    /* ── Shop / Marketplace ── */
+    .shop-balance {
+      text-align: center; padding: 1rem; background: linear-gradient(135deg, #fdf8e8, #fef3d0);
+      border: 2px solid #e8b931; border-radius: 14px; margin-bottom: 1.5rem;
+    }
+    .shop-balance-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #9a7a10; font-weight: 600; }
+    .shop-balance-amount { font-size: 2rem; font-weight: 800; color: #b8940a; }
+
+    .shop-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem;
+    }
+
+    .reward-card {
+      background: var(--card); border-radius: 16px; border: 2px solid var(--border);
+      padding: 1rem; display: flex; flex-direction: column; align-items: center;
+      text-align: center; aspect-ratio: 1; justify-content: center; gap: 0.35rem;
+      transition: all 0.2s; position: relative;
+    }
+    .reward-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); transform: translateY(-2px); }
+    .reward-card.cant-afford { opacity: 0.45; }
+
+    .reward-icon { font-size: 2.8rem; line-height: 1; }
+    .reward-name { font-size: 0.85rem; font-weight: 600; line-height: 1.2; }
+    .reward-cost { font-size: 0.85rem; color: #f5b731; font-weight: 700; }
+
+    .reward-buy {
+      padding: 0.3rem 0.8rem; background: #f5b731; color: white; border: none;
+      border-radius: 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+      transition: opacity 0.2s; text-transform: uppercase;
+    }
+    .reward-buy:hover { opacity: 0.85; }
+    .reward-buy:disabled { background: var(--border); cursor: not-allowed; }
+
+    .reward-delete {
+      position: absolute; top: 6px; right: 6px; background: none; border: none;
+      color: var(--border); font-size: 1rem; cursor: pointer; padding: 0.2rem;
+      transition: color 0.2s; line-height: 1;
+    }
+    .reward-delete:hover { color: #c44; }
+
+    .reward-edit {
+      position: absolute; top: 6px; left: 6px; background: none; border: none;
+      color: var(--border); font-size: 0.85rem; cursor: pointer; padding: 0.2rem;
+      transition: color 0.2s; line-height: 1;
+    }
+    .reward-edit:hover { color: var(--accent); }
+
+    /* Modal base */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      z-index: 1000; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal.open { display: flex; }
+
+    .modal-card {
+      background: white; border-radius: 16px; padding: 1.5rem; max-width: 360px;
+      width: 100%; box-shadow: 0 12px 48px rgba(0,0,0,0.2);
+    }
+
+    .modal-card h3 { font-size: 1rem; margin-bottom: 0.75rem; }
+
+    .modal-row {
+      display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;
+    }
+    .modal-row label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); min-width: 60px; }
+    .modal-row input {
+      flex: 1; padding: 0.55rem 0.75rem; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.95rem; outline: none;
+    }
+    .modal-row input:focus { border-color: var(--accent); }
+
+    .modal-btns { display: flex; gap: 0.5rem; margin-top: 1rem; }
+    .modal-btns button {
+      flex: 1; padding: 0.6rem; border-radius: 8px; font-size: 0.9rem;
+      font-weight: 600; cursor: pointer; border: none;
+    }
+
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-danger { background: #c44; color: white; }
+    .btn-cancel { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border) !important; }
+
+    .modal-subtitle {
+      font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;
+    }
+
+    .modal-error {
+      color: #d9534f; font-size: 0.8rem; margin-top: 0.5rem; display: none;
+    }
+
+    /* Intro manual */
+    .intro-step-icon { font-size: 3.5rem; margin-bottom: 0.5rem; line-height: 1; }
+    .intro-step-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.4rem; color: var(--text); }
+    .intro-step-desc { font-size: 0.92rem; color: var(--text-muted); line-height: 1.5; }
+    .intro-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--border); display: inline-block; transition: background 0.2s;
+    }
+    .intro-dot.active { background: var(--accent); }
+
+    /* Deduct button on scoreboard */
+    .score-btns { display: flex; gap: 0.35rem; margin-left: auto; }
+    .bonus-btn {
+      background: none; border: 1px solid var(--border); border-radius: 6px;
+      color: #5a9e50; font-size: 0.7rem; font-weight: 700; padding: 0.2rem 0.5rem;
+      cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .bonus-btn:hover { background: #eaf6e8; border-color: #5a9e50; }
+    .deduct-btn {
+      background: none; border: 1px solid var(--border); border-radius: 6px;
+      color: #c44; font-size: 0.7rem; font-weight: 700; padding: 0.2rem 0.5rem;
+      cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .deduct-btn:hover { background: #fde8e8; border-color: #c44; }
+
+    /* Deduction / bonus log */
+    .deduction-log { margin-top: 0.75rem; }
+    .deduction-item {
+      display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0;
+      font-size: 0.8rem; border-bottom: 1px solid #f0ede8;
+    }
+    .deduction-item .d-who { font-weight: 600; }
+    .deduction-item .d-reason { flex: 1; color: var(--text-muted); }
+    .deduction-item .d-cost { color: #c44; font-weight: 700; }
+    .deduction-item .d-cost.bonus { color: #5a9e50; }
+
+    /* Add reward form */
+    .add-reward-form {
+      display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;
+    }
+    .add-reward-form input {
+      padding: 0.7rem 1rem; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.95rem; background: var(--card); outline: none; transition: border 0.2s;
+    }
+    .add-reward-form input:focus { border-color: var(--accent); }
+    .add-reward-form input[type="text"] { flex: 1; min-width: 140px; }
+    .add-reward-form input[type="number"] { width: 80px; }
+    .add-reward-form button {
+      padding: 0.7rem 1.25rem; background: #f5b731; color: white; border: none;
+      border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      transition: opacity 0.2s; white-space: nowrap;
+    }
+    .add-reward-form button:hover { opacity: 0.85; }
+
+    /* Redemption history */
+    .redemption-history { margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+    .redemption-history h3 {
+      font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: 0.04em; margin-bottom: 0.75rem;
+    }
+    .redemption-item {
+      display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0;
+      font-size: 0.85rem; border-bottom: 1px solid #f0ede8;
+    }
+    .redemption-item .r-icon { font-size: 1.2rem; }
+    .redemption-item .r-name { flex: 1; font-weight: 500; }
+    .redemption-item .r-who  { color: var(--text-muted); font-size: 0.75rem; }
+    .redemption-item .r-cost { color: #f5b731; font-weight: 700; }
+
+    /* Celebration modal */
+    .celebration {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      z-index: 1000; align-items: center; justify-content: center;
+    }
+    .celebration.open { display: flex; }
+    .celebration-card {
+      background: white; border-radius: 20px; padding: 2.5rem 2rem; text-align: center;
+      max-width: 320px; box-shadow: 0 12px 48px rgba(0,0,0,0.2); animation: popIn 0.3s ease;
+    }
+    @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .celebration-emoji { font-size: 3rem; margin-bottom: 0.5rem; }
+    .celebration-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .celebration-sub   { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.25rem; }
+    .celebration-close {
+      padding: 0.6rem 2rem; background: var(--accent); color: white; border: none;
+      border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+
+    /* Avatar color palette */
+    .av-0 { background: #5b8a6a; }
+    .av-1 { background: #7a6aad; }
+    .av-2 { background: #7ecac1; }
+    .av-3 { background: #f0923a; }
+    .av-4 { background: #d85c7a; }
+    .av-5 { background: #5c9ed8; }
+    .av-6 { background: #8bc34a; }
+    .av-7 { background: #ff7043; }
+
+    @media (max-width: 600px) {
+      .add-form { flex-wrap: wrap; }
+      .add-form input[type="text"] { width: 100%; }
+      .stats { gap: 0.75rem; font-size: 0.8rem; }
+      .profile-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+      header { padding: 0.75rem 1rem; }
+      .chore-list { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+      .shop-grid  { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+      .family-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── App Switcher Dropdown ── */
+    .app-switcher-wrap { position: relative; display: inline-flex; align-items: center; }
+    .app-switcher-arrow {
+      background: none; border: none; cursor: pointer;
+      color: var(--text-muted); font-size: 0.75rem; padding: 0.1rem 0.3rem;
+      line-height: 1; border-radius: 4px; transition: all 0.15s;
+      margin-left: 0.1rem; display: none;
+    }
+    .app-switcher-arrow:hover { background: var(--accent-light); color: var(--accent); }
+    .app-switcher-dropdown {
+      position: absolute; top: calc(100% + 8px); left: 0;
+      background: white; border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.13); min-width: 210px;
+      z-index: 500; display: none; overflow: hidden;
+    }
+    .app-switcher-dropdown.open { display: block; }
+    .app-switcher-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.85rem 1rem; text-decoration: none; color: var(--text);
+      transition: background 0.15s;
+    }
+    .app-switcher-item:hover { background: var(--accent-light); }
+    .app-switcher-item-icon { font-size: 1.6rem; flex-shrink: 0; }
+    .app-switcher-item-name { font-weight: 700; font-size: 0.9rem; }
+    .app-switcher-item-desc { font-size: 0.75rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+<!-- ── Screen 1: Family Select ── -->
+<div class="screen active" id="screen-family-select">
+  <div class="logo-wrap">
+    <svg class="house-logo" width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Chimney -->
+      <rect x="42" y="10" width="7" height="15" rx="1" stroke="#6a9fd8" stroke-width="2.5"/>
+      <!-- Main roof -->
+      <polyline points="6,34 32,7 58,34" stroke="#6a9fd8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Main body -->
+      <rect x="12" y="33" width="40" height="24" rx="2" stroke="#6a9fd8" stroke-width="2.5"/>
+      <!-- Main door -->
+      <rect x="27" y="43" width="10" height="14" rx="1.5" stroke="#6a9fd8" stroke-width="2"/>
+
+    </svg>
+    <h1>MyCleanHouse<span>.org</span></h1>
+  </div>
+  <p class="screen-subtitle">Pick your family to sign in</p>
+  <div class="family-grid" id="family-grid"></div>
+</div>
+
+<!-- ── Screen 2: Create Family ── -->
+<div class="screen" id="screen-create-family">
+  <button class="back-btn" onclick="showScreen('screen-family-select')">&larr; Back</button>
+  <div class="logo-wrap">
+    <svg class="house-logo" width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Chimney -->
+      <rect x="42" y="10" width="7" height="15" rx="1" stroke="#6a9fd8" stroke-width="2.5"/>
+      <!-- Main roof -->
+      <polyline points="6,34 32,7 58,34" stroke="#6a9fd8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Main body -->
+      <rect x="12" y="33" width="40" height="24" rx="2" stroke="#6a9fd8" stroke-width="2.5"/>
+      <!-- Main door -->
+      <rect x="27" y="43" width="10" height="14" rx="1.5" stroke="#6a9fd8" stroke-width="2"/>
+
+    </svg>
+    <h1>MyCleanHouse<span>.org</span></h1>
+  </div>
+  <p class="screen-subtitle">Set up your family</p>
+  <div class="create-form" id="create-family-form">
+    <div>
+      <label>Family Name</label>
+      <input type="text" id="family-name-input" placeholder="e.g. The Johnsons" />
+    </div>
+    <div>
+      <label>Family Emoji</label>
+      <input type="text" id="family-emoji-input" placeholder="e.g. &#x1F3E0;" style="width:80px;text-align:center;font-size:1.3rem;" />
+    </div>
+    <div>
+      <label>Family Code <span style="color:var(--text-muted);font-weight:400;font-size:0.82rem;">(optional — leave blank to auto-generate)</span></label>
+      <input type="text" id="family-code-custom-input" placeholder="e.g. JONES1" maxlength="8"
+        style="text-transform:uppercase;letter-spacing:0.1em;"
+        oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" />
+    </div>
+    <div>
+      <label>Members</label>
+      <div id="member-list"></div>
+    </div>
+    <button type="button" class="add-member-btn" onclick="addMemberRow()">+ Add Member</button>
+    <button type="button" class="submit-family-btn" onclick="submitCreateFamily()">Create Family</button>
+    <p id="create-family-error" class="modal-error"></p>
+  </div>
+</div>
+
+<!-- ── Screen 3: Profile Login ── -->
+<div class="screen" id="screen-login">
+  <button class="back-btn" onclick="showScreen('screen-family-select')">&larr; All Families</button>
+  <div class="logo-wrap">
+    <svg class="house-logo" width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Chimney -->
+      <rect x="42" y="10" width="7" height="15" rx="1" stroke="#6a9fd8" stroke-width="2.5"/>
+      <!-- Main roof -->
+      <polyline points="6,34 32,7 58,34" stroke="#6a9fd8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Main body -->
+      <rect x="12" y="33" width="40" height="24" rx="2" stroke="#6a9fd8" stroke-width="2.5"/>
+      <!-- Main door -->
+      <rect x="27" y="43" width="10" height="14" rx="1.5" stroke="#6a9fd8" stroke-width="2"/>
+
+    </svg>
+    <h1>MyCleanHouse<span>.org</span></h1>
+  </div>
+  <p class="screen-subtitle" id="login-subtitle">Who is checking in?</p>
+  <div class="profile-grid" id="profile-grid"></div>
+</div>
+
+<!-- ── Main App ── -->
+<div class="app" id="app">
+  <header>
+    <div class="header-left">
+      <div class="app-switcher-wrap">
+        <div class="logo-wrap">
+          <svg class="house-logo" width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="42" y="10" width="7" height="15" rx="1" stroke="#6a9fd8" stroke-width="2.5"/>
+            <polyline points="6,34 32,7 58,34" stroke="#6a9fd8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <rect x="12" y="33" width="40" height="24" rx="2" stroke="#6a9fd8" stroke-width="2.5"/>
+            <rect x="27" y="43" width="10" height="14" rx="1.5" stroke="#6a9fd8" stroke-width="2"/>
+          </svg>
+          <h1>MyCleanHouse<span>.org</span></h1>
+          <button class="app-switcher-arrow" id="app-switcher-arrow" onclick="toggleAppSwitcher()" title="Switch app">&#9660;</button>
+        </div>
+        <div class="app-switcher-dropdown" id="app-switcher-dropdown">
+          <a href="bank.html" class="app-switcher-item">
+            <div class="app-switcher-item-icon">
+              <svg width="38" height="28" viewBox="0 0 66 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="10" y="14" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2" opacity="0.4"/>
+                <rect x="5" y="8" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2" opacity="0.65"/>
+                <rect x="0" y="2" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2.5"/>
+                <rect x="5" y="7" width="44" height="24" rx="2" stroke="#5ec48a" stroke-width="1.2" stroke-dasharray="3 2.5" opacity="0.7"/>
+                <circle cx="27" cy="19" r="8" stroke="#5ec48a" stroke-width="2"/>
+                <text x="27" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#5ec48a" font-family="Georgia,serif">$</text>
+              </svg>
+            </div>
+            <div>
+              <div class="app-switcher-item-name">MyKid'sBank.com</div>
+              <div class="app-switcher-item-desc">Allowances &amp; savings</div>
+            </div>
+          </a>
+        </div>
+      </div>
+      <div class="current-user">
+        <div class="mini-avatar" id="user-avatar"></div>
+        <span id="user-name-display"></span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="stats">
+        <span><strong id="stat-pending">0</strong> pending</span>
+        <span><strong id="stat-done">0</strong> done</span>
+      </div>
+      <button class="friends-btn" id="friends-btn" onclick="openFriendsModal()">👥 Friends<span class="friends-badge" id="friends-badge" style="display:none;"></span></button>
+      <button class="logout-btn" onclick="logout()">Switch User</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="page-tabs">
+      <button class="active" onclick="switchPage('chores')">Chores</button>
+      <button onclick="switchPage('leaderboard')">Leaderboard &#x1F3C6;</button>
+      <button onclick="switchPage('shop')">Shop &#x2605;</button>
+    </div>
+
+    <div class="scoreboard" id="scoreboard"></div>
+
+    <form class="add-form" id="add-form" style="display:none;">
+      <input type="text" id="chore-input" placeholder="Add a new chore..." required />
+      <select id="freq-input">
+        <option value="once">One-off</option>
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+      </select>
+      <div class="assignee-picker" id="assignee-picker">
+        <button type="button" class="assignee-toggle" id="assignee-toggle">Assign to...</button>
+        <div class="assignee-dropdown" id="assignee-dropdown"></div>
+      </div>
+      <div class="stars-picker" id="stars-picker">
+        <button type="button" class="star-btn" data-val="1">&#x2605;</button>
+        <button type="button" class="star-btn" data-val="2">&#x2605;</button>
+        <button type="button" class="star-btn" data-val="3">&#x2605;</button>
+        <button type="button" class="star-btn" data-val="4">&#x2605;</button>
+        <button type="button" class="star-btn" data-val="5">&#x2605;</button>
+      </div>
+      <button type="submit">+ Add</button>
+    </form>
+
+    <div class="kid-banner" id="kid-banner" style="display:none;">
+      Your chores are below &#x2014; check them off as you go!
+    </div>
+
+    <div class="page-content active" id="page-chores">
+      <div class="filters">
+        <button class="active" data-filter="all">All</button>
+        <button data-filter="pending">Pending</button>
+        <button data-filter="done">Done</button>
+      </div>
+      <div class="chore-list" id="chore-list"></div>
+    </div>
+
+    <div class="page-content" id="page-leaderboard">
+      <div class="leaderboard-list" id="leaderboard-list"></div>
+    </div>
+
+    <div class="page-content" id="page-shop">
+      <div class="shop-balance" id="shop-balance"></div>
+      <form class="add-reward-form" id="add-reward-form" style="display:none;">
+        <input type="text" id="reward-name-input" placeholder="Reward name..." required />
+        <input type="text" id="reward-icon-input" placeholder="Emoji" style="width:60px;text-align:center;" />
+        <input type="number" id="reward-cost-input" placeholder="&#x2605;" min="1" required />
+        <button type="submit">+ Add Reward</button>
+      </form>
+      <div class="shop-grid" id="shop-grid"></div>
+      <div class="redemption-history" id="redemption-history"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Add bonus stars modal -->
+<div class="modal" id="bonus-modal">
+  <div class="modal-card">
+    <h3>Add Bonus Stars ⭐</h3>
+    <div class="modal-subtitle" id="bonus-who"></div>
+    <div class="modal-row">
+      <label>Stars</label>
+      <input type="number" id="bonus-amount" min="1" value="1" />
+    </div>
+    <div class="modal-row">
+      <label>Reason</label>
+      <input type="text" id="bonus-reason" placeholder="e.g. Great attitude today!" />
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeBonusModal()">Cancel</button>
+      <button class="btn-primary" onclick="confirmBonus()">Add &#x2605;</button>
+    </div>
+  </div>
+</div>
+
+<!-- Deduct stars modal -->
+<div class="modal" id="deduct-modal">
+  <div class="modal-card">
+    <h3>Remove Stars</h3>
+    <div class="modal-subtitle" id="deduct-who"></div>
+    <div class="modal-row">
+      <label>Stars</label>
+      <input type="number" id="deduct-amount" min="1" value="1" />
+    </div>
+    <div class="modal-row">
+      <label>Reason</label>
+      <input type="text" id="deduct-reason" placeholder="Optional reason..." />
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeDeductModal()">Cancel</button>
+      <button class="btn-danger" onclick="confirmDeduct()">Remove &#x2605;</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit reward modal -->
+<div class="modal" id="edit-modal">
+  <div class="modal-card">
+    <h3>Edit Reward</h3>
+    <div class="modal-row"><label>Emoji</label><input type="text" id="edit-reward-icon" /></div>
+    <div class="modal-row"><label>Name</label><input type="text" id="edit-reward-name" /></div>
+    <div class="modal-row"><label>Cost</label><input type="number" id="edit-reward-cost" min="1" /></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveRewardEdit()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Celebration modal -->
+<div class="celebration" id="celebration">
+  <div class="celebration-card">
+    <div class="celebration-emoji" id="celeb-emoji"></div>
+    <div class="celebration-title" id="celeb-title"></div>
+    <div class="celebration-sub" id="celeb-sub"></div>
+    <button class="celebration-close" onclick="closeCelebration()">Awesome!</button>
+  </div>
+</div>
+
+<!-- Password modal -->
+<div class="modal" id="password-modal">
+  <div class="modal-card">
+    <h3 id="pw-title">Create Password</h3>
+    <p class="modal-subtitle" id="pw-subtitle">Set a password for your parent account.</p>
+    <div class="modal-row">
+      <label>Password</label>
+      <input type="password" id="pw-input" placeholder="Enter password..." />
+    </div>
+    <div class="modal-row" id="pw-confirm-row">
+      <label>Confirm</label>
+      <input type="password" id="pw-confirm" placeholder="Confirm password..." />
+    </div>
+    <p id="pw-error" class="modal-error"></p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closePwModal()">Cancel</button>
+      <button class="btn-primary" id="pw-submit-btn" onclick="submitPassword()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete family confirmation modal -->
+<div class="modal" id="delete-family-modal">
+  <div class="modal-card">
+    <h3>Delete Family?</h3>
+    <p class="modal-subtitle">This will permanently remove <strong id="delete-family-name"></strong> and all their chores, stars, and data.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="cancelDeleteFamily()">Cancel</button>
+      <button class="btn-danger" onclick="confirmDeleteFamily()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- New family code reveal modal -->
+<div class="modal" id="new-family-code-modal">
+  <div class="modal-card" style="text-align:center;">
+    <div style="font-size:2.5rem;margin-bottom:0.5rem;">🎉</div>
+    <h3>Family Created!</h3>
+    <p class="modal-subtitle">Your family code is:</p>
+    <div id="new-family-code-display"
+      style="font-size:2rem;font-weight:800;letter-spacing:0.25em;color:var(--accent);
+             background:var(--accent-light);border-radius:10px;padding:0.75rem 1rem;margin:0.75rem 0;"></div>
+    <p class="modal-subtitle">Write this down — you'll need it every time you sign in.</p>
+    <div class="modal-btns">
+      <button class="btn-primary" onclick="document.getElementById('new-family-code-modal').classList.remove('open');offerKidsBank();">Got it!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Kids Bank Offer Modal -->
+<div class="modal" id="kids-bank-offer-modal">
+  <div class="modal-card" style="text-align:center;max-width:360px;">
+    <div style="margin-bottom:0.5rem;">
+      <svg width="60" height="46" viewBox="0 0 66 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="14" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2" opacity="0.4"/>
+        <rect x="5" y="8" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2" opacity="0.65"/>
+        <rect x="0" y="2" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2.5"/>
+        <rect x="5" y="7" width="44" height="24" rx="2" stroke="#5ec48a" stroke-width="1.2" stroke-dasharray="3 2.5" opacity="0.7"/>
+        <circle cx="27" cy="19" r="8" stroke="#5ec48a" stroke-width="2"/>
+        <text x="27" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#5ec48a" font-family="Georgia,serif">$</text>
+      </svg>
+    </div>
+    <h3>Add MyKid'sBank.com?</h3>
+    <p class="modal-subtitle" style="margin-bottom:1.25rem;">MyKid'sBank.com lets you manage allowances, lock savings with interest, and track every dollar — all connected to your family.</p>
+    <div class="modal-btns" style="flex-direction:column;gap:0.5rem;">
+      <button class="btn-primary" onclick="enableKidsBank()">Yes, add MyKid'sBank.com!</button>
+      <button class="btn-cancel" onclick="skipKidsBank()">No thanks</button>
+    </div>
+  </div>
+</div>
+
+<!-- Family code entry modal -->
+<div class="modal" id="family-code-modal">
+  <div class="modal-card">
+    <h3>Enter Family Code</h3>
+    <p class="modal-subtitle">Enter the code for <strong id="family-code-modal-name"></strong></p>
+    <div class="modal-row">
+      <input type="text" id="family-code-modal-input" placeholder="XXXXXX" maxlength="8"
+        oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"
+        onkeydown="if(event.key==='Enter')submitFamilyCode()"
+        style="letter-spacing:0.2em;text-align:center;font-weight:700;font-size:1.1rem;" />
+    </div>
+    <div id="family-code-modal-error" class="modal-error"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="cancelFamilyCode()">Cancel</button>
+      <button class="btn-primary" onclick="submitFamilyCode()">Enter</button>
+    </div>
+  </div>
+</div>
+
+<!-- Welcome / Instruction Manual Modal -->
+<div class="modal" id="intro-modal">
+  <div class="modal-card" style="max-width:380px;text-align:center;">
+    <div id="intro-steps">
+      <!-- Steps injected by JS -->
+    </div>
+    <div style="display:flex;justify-content:center;gap:6px;margin:1rem 0 0.5rem;">
+      <span class="intro-dot" id="intro-dot-0"></span>
+      <span class="intro-dot" id="intro-dot-1"></span>
+      <span class="intro-dot" id="intro-dot-2"></span>
+      <span class="intro-dot" id="intro-dot-3"></span>
+    </div>
+    <div style="display:flex;gap:0.5rem;margin-top:0.75rem;">
+      <button id="intro-back-btn" class="btn-cancel" style="flex:1;" onclick="introNav(-1)">Back</button>
+      <button id="intro-next-btn" class="btn-primary" style="flex:1;" onclick="introNav(1)">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- Friends modal -->
+<div class="modal" id="friends-modal">
+  <div class="modal-card modal-card-wide">
+    <div class="friends-modal-header">
+      <h3>👥 Friends</h3>
+      <button class="friends-modal-close" onclick="closeFriendsModal()">&#x2715;</button>
+    </div>
+    <div id="friends-modal-body"></div>
+  </div>
+</div>
+
+<!-- Hidden file input for photo uploads -->
+<input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none;" />
+
+<!-- Submit Chore Modal -->
+<div class="submit-chore-modal" id="submit-chore-modal">
+  <div class="submit-chore-box">
+    <h3>Submit Chore ⭐</h3>
+    <div class="submit-chore-chorename" id="submit-chore-name"></div>
+    <label style="font-size:0.88rem;font-weight:600;color:var(--text-muted);display:block;margin-bottom:0.4rem;">Add a comment <span style="font-weight:400;">(optional)</span></label>
+    <textarea id="submit-chore-comment" rows="3" placeholder="Tell your parents what you did…"></textarea>
+    <div class="submit-chore-actions">
+      <button class="submit-btn-plain" onclick="submitChoreWithComment(false)">✅ Submit</button>
+      <button class="submit-btn-photo" onclick="submitChoreWithComment(true)">📷 Add Photo</button>
+    </div>
+    <button class="submit-chore-cancel" onclick="closeSubmitChoreModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">&#x2715;</button>
+  <img id="lightbox-img" src="" alt="Chore proof" />
+</div>
+
+<img src="house-bg.png" id="house-bg-img" alt=""
+  style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:1100px;pointer-events:none;z-index:0;display:block;opacity:0.5;" />
+
+<script>
+  // ══════════════════════════════════
+  // DATA LAYER - server + localStorage fallback
+  // ══════════════════════════════════
+
+  // In-memory cache of all data
+  var _cache = { families: {}, passwords: {} };
+  var _useServer = false;
+
+  // Try to detect if server is available
+  function initDataLayer(callback) {
+    fetch("/api/data").then(function(r) { return r.json(); }).then(function(data) {
+      _cache = data;
+      _useServer = true;
+      console.log("Connected to server - data shared across devices");
+      callback();
+    }).catch(function() {
+      // No server, fall back to localStorage
+      _cache.families = JSON.parse(localStorage.getItem("mch_families") || "{}");
+      _cache.passwords = JSON.parse(localStorage.getItem("mch_passwords") || "{}");
+      _useServer = false;
+      console.log("No server found - using localStorage");
+      callback();
+    });
+  }
+
+  function _syncToStorage() {
+    if (_useServer) {
+      var t = new Date().toLocaleTimeString();
+      fetch("/api/data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(_cache)
+      }).then(function(r) { return r.json(); }).then(function(res) {
+        if (res.ok) {
+          console.log("[" + t + "] \u2705 Saved to server OK");
+        } else {
+          console.warn("[" + t + "] \u26A0\uFE0F Server returned error:", res);
+        }
+      }).catch(function(err) {
+        console.error("[" + t + "] \u274C Sync failed - server unreachable:", err.message);
+      });
+    } else {
+      localStorage.setItem("mch_families", JSON.stringify(_cache.families));
+      localStorage.setItem("mch_passwords", JSON.stringify(_cache.passwords));
+      console.log("[" + new Date().toLocaleTimeString() + "] \uD83D\uDCBE Saved to localStorage (no server)");
+    }
+  }
+
+  function loadFamilies() {
+    return _cache.families;
+  }
+
+  function saveFamilies(families) {
+    _cache.families = families;
+    _syncToStorage();
+  }
+
+  function loadPasswords() {
+    return _cache.passwords;
+  }
+
+  function savePasswords(pw) {
+    _cache.passwords = pw;
+    _syncToStorage();
+  }
+
+  // ══════════════════════════════════
+  // APP STATE
+  // ══════════════════════════════════
+
+  var currentFamilyId = null;
+  var currentUser = null;
+  var currentFilter = "all";
+  var parentPasswords = {};
+  var pendingLoginName = null;
+
+  // Current family data (loaded from localStorage)
+  let familyData = null;
+
+  function getFamilyData() { return familyData; }
+
+  function saveCurrent() {
+    if (!currentFamilyId || !familyData) return;
+    var families = loadFamilies();
+    families[currentFamilyId] = familyData;
+    saveFamilies(families);
+  }
+
+  // ══════════════════════════════════
+  // SCREEN MANAGEMENT
+  // ══════════════════════════════════
+
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(function(s) { s.classList.remove("active"); });
+    document.getElementById("app").style.display = "none";
+    document.getElementById(id).classList.add("active");
+
+    if (id === "screen-family-select") renderFamilySelect();
+    if (id === "screen-create-family") initCreateFamily();
+  }
+
+  // ══════════════════════════════════
+  // SCREEN 1: FAMILY SELECT
+  // ══════════════════════════════════
+
+  function renderFamilySelect() {
+    var grid = document.getElementById("family-grid");
+    var families = loadFamilies();
+    var keys = Object.keys(families);
+
+    var html = keys.map(function(fid) {
+      var f = families[fid];
+      var memberText = f.members.map(function(m) { return m.avatar + " " + m.name; }).join(", ");
+      return '<div class="family-card" style="position:relative;" onclick="promptFamilyCode(\'' + fid + '\')">' +
+        '<button class="family-delete-btn" onclick="event.stopPropagation(); deleteFamily(\'' + fid + '\')" title="Delete family">\u2715</button>' +
+        '<div class="family-card-emoji">' + (f.emoji || "\uD83C\uDFE0") + '</div>' +
+        '<div class="family-card-name">' + esc(f.name) + '</div>' +
+        '<div class="family-card-members">' + esc(memberText) + '</div>' +
+      '</div>';
+    }).join("");
+
+    html += '<div class="family-card create-family-card" onclick="showScreen(\'screen-create-family\')">' +
+      '<div class="family-card-emoji">+</div>' +
+      '<div class="family-card-name">Create New Family</div>' +
+      '<div class="family-card-members">Sign up your household</div>' +
+    '</div>';
+
+    grid.innerHTML = html;
+  }
+
+  function promptFamilyCode(fid) {
+    var families = loadFamilies();
+    var f = families[fid];
+    if (!f) return;
+    // If this family has no code yet (legacy), skip the check
+    if (!f.familyCode) { selectFamily(fid); return; }
+    pendingFamilyCodeFid = fid;
+    document.getElementById("family-code-modal-name").textContent = f.name;
+    document.getElementById("family-code-modal-input").value = "";
+    document.getElementById("family-code-modal-error").style.display = "none";
+    document.getElementById("family-code-modal").classList.add("open");
+    setTimeout(function() { document.getElementById("family-code-modal-input").focus(); }, 100);
+  }
+
+  function submitFamilyCode() {
+    var inp = document.getElementById("family-code-modal-input");
+    var err = document.getElementById("family-code-modal-error");
+    var families = loadFamilies();
+    var f = families[pendingFamilyCodeFid];
+    if (!f) return;
+    if (inp.value.trim().toUpperCase() !== (f.familyCode || "").toUpperCase()) {
+      err.textContent = "Wrong code — try again.";
+      err.style.display = "block";
+      inp.select();
+      return;
+    }
+    document.getElementById("family-code-modal").classList.remove("open");
+    selectFamily(pendingFamilyCodeFid);
+    pendingFamilyCodeFid = null;
+  }
+
+  function cancelFamilyCode() {
+    document.getElementById("family-code-modal").classList.remove("open");
+    pendingFamilyCodeFid = null;
+  }
+
+  var deletingFamilyId = null;
+  var pendingFamilyCodeFid = null;
+
+  function deleteFamily(fid) {
+    var families = loadFamilies();
+    if (!families[fid]) return;
+    deletingFamilyId = fid;
+    document.getElementById("delete-family-name").textContent = families[fid].name;
+    document.getElementById("delete-family-modal").classList.add("open");
+  }
+
+  function confirmDeleteFamily() {
+    if (!deletingFamilyId) return;
+    var families = loadFamilies();
+    delete families[deletingFamilyId];
+    saveFamilies(families);
+    deletingFamilyId = null;
+    document.getElementById("delete-family-modal").classList.remove("open");
+    renderFamilySelect();
+  }
+
+  function cancelDeleteFamily() {
+    deletingFamilyId = null;
+    document.getElementById("delete-family-modal").classList.remove("open");
+  }
+
+  function selectFamily(fid) {
+    var families = loadFamilies();
+    if (!families[fid]) return;
+    currentFamilyId = fid;
+    familyData = families[fid];
+    showLoginScreen();
+  }
+
+  // ══════════════════════════════════
+  // SCREEN 2: CREATE FAMILY
+  // ══════════════════════════════════
+
+  function initCreateFamily() {
+    document.getElementById("family-name-input").value = "";
+    document.getElementById("family-emoji-input").value = "\uD83C\uDFE0";
+    document.getElementById("create-family-error").style.display = "none";
+    document.getElementById("family-code-custom-input").value = "";
+    var ml = document.getElementById("member-list");
+    ml.innerHTML = "";
+    // Start with 2 parents and 2 kids
+    addMemberRow("Parent 1", "parent", "\uD83D\uDC3C");
+    addMemberRow("Parent 2", "parent", "\uD83D\uDC34");
+    addMemberRow("Kid 1", "kid", "\uD83D\uDC2C");
+    addMemberRow("Kid 2", "kid", "\uD83D\uDC39");
+  }
+
+  function addMemberRow(name, role, emoji) {
+    var ml = document.getElementById("member-list");
+    var row = document.createElement("div");
+    row.className = "member-row";
+    row.style.marginBottom = "0.5rem";
+    row.innerHTML =
+      '<input class="emoji-input" type="text" value="' + (emoji || "\uD83D\uDE00") + '" />' +
+      '<input type="text" placeholder="Name" value="' + (name || "") + '" />' +
+      '<select>' +
+        '<option value="parent"' + (role === "parent" ? " selected" : "") + '>Parent</option>' +
+        '<option value="kid"' + (role === "kid" ? " selected" : "") + '>Kid</option>' +
+      '</select>' +
+      '<button type="button" class="remove-member-btn" onclick="this.parentElement.remove()">&#x2715;</button>';
+    ml.appendChild(row);
+  }
+
+  function submitCreateFamily() {
+    var errEl = document.getElementById("create-family-error");
+    errEl.style.display = "none";
+
+    var fname = document.getElementById("family-name-input").value.trim();
+    var femoji = document.getElementById("family-emoji-input").value.trim() || "\uD83C\uDFE0";
+
+    if (!fname) {
+      errEl.textContent = "Please enter a family name.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    var rows = document.querySelectorAll("#member-list .member-row");
+    var members = [];
+    for (var i = 0; i < rows.length; i++) {
+      var inputs = rows[i].querySelectorAll("input");
+      var sel = rows[i].querySelector("select");
+      var mEmoji = inputs[0].value.trim() || "\uD83D\uDE00";
+      var mName = inputs[1].value.trim();
+      var mRole = sel.value;
+      if (!mName) continue;
+      members.push({ name: mName, role: mRole, avatar: mEmoji, colorIdx: i % 8 });
+    }
+
+    if (members.length < 2) {
+      errEl.textContent = "Add at least 2 members.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    var hasParent = members.some(function(m) { return m.role === "parent"; });
+    var hasKid = members.some(function(m) { return m.role === "kid"; });
+    if (!hasParent || !hasKid) {
+      errEl.textContent = "You need at least one parent and one kid.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    // Validate custom code if provided
+    var customCode = (document.getElementById("family-code-custom-input") ? document.getElementById("family-code-custom-input").value : "").trim().toUpperCase();
+    if (customCode && (customCode.length < 3 || customCode.length > 8)) {
+      errEl.textContent = "Family code must be 3–8 letters or numbers.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    // Generate a unique ID
+    var fid = "fam_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5);
+
+    var families = loadFamilies();
+    var existing = Object.values(families).map(function(f) { return (f.familyCode || "").toUpperCase(); });
+
+    if (customCode) {
+      if (existing.indexOf(customCode) >= 0) {
+        errEl.textContent = "That code is already taken — try a different one.";
+        errEl.style.display = "block";
+        return;
+      }
+    }
+
+    var newCode = customCode || (function() {
+      var c; do { c = generateFamilyCode(); } while (existing.indexOf(c) >= 0); return c;
+    }());
+
+    var newFamily = {
+      name: fname,
+      emoji: femoji,
+      members: members,
+      familyCode: newCode,
+      chores: [],
+      rewards: [
+        { id: 1, name: "Extra screen time (30 min)", icon: "\uD83D\uDCF1", cost: 3 },
+        { id: 2, name: "Pick whats for dinner", icon: "\uD83C\uDF55", cost: 5 },
+        { id: 3, name: "Stay up 30 min late", icon: "\uD83C\uDF19", cost: 4 },
+        { id: 4, name: "Movie night pick", icon: "\uD83C\uDFAC", cost: 6 },
+        { id: 5, name: "Skip one chore", icon: "\uD83C\uDF89", cost: 8 },
+      ],
+      spent: {},
+      deductions: [],
+      bonuses: [],
+      redemptions: [],
+      friends: [],
+      friendRequests: { sent: [], received: [] },
+      friendSuggestions: [],
+      nextChoreId: 1,
+      nextRewardId: 6
+    };
+
+    families[fid] = newFamily;
+    saveFamilies(families);
+
+    // Go straight into this family
+    currentFamilyId = fid;
+    familyData = newFamily;
+
+    // Show the family code before proceeding so they can note it down
+    document.getElementById("new-family-code-display").textContent = newCode;
+    document.getElementById("new-family-code-modal").classList.add("open");
+  }
+
+  // ══════════════════════════════════
+  // SCREEN 3: PROFILE LOGIN
+  // ══════════════════════════════════
+
+  function showLoginScreen() {
+    showScreen("screen-login");
+    var subtitle = document.getElementById("login-subtitle");
+    subtitle.textContent = familyData.name + " - Who is checking in?";
+    renderProfileGrid();
+  }
+
+  function renderProfileGrid() {
+    var grid = document.getElementById("profile-grid");
+    grid.innerHTML = familyData.members.map(function(m) {
+      return '<div class="profile-card" onclick="login(\'' + esc(m.name).replace(/'/g, "\\'") + '\')">' +
+        '<div class="profile-avatar av-' + m.colorIdx + '">' + m.avatar + '</div>' +
+        '<div class="profile-card-name">' + esc(m.name) + '</div>' +
+        '<div class="profile-card-role">' + (m.role === "parent" ? "Parent" : "Kid") + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  // ══════════════════════════════════
+  // LOGIN / LOGOUT / PASSWORD
+  // ══════════════════════════════════
+
+  function getMember(name) {
+    return familyData.members.find(function(m) { return m.name === name; });
+  }
+
+  function login(name) {
+    var member = getMember(name);
+    if (!member) return;
+
+    if (member.role === "parent") {
+      pendingLoginName = name;
+      var pwKey = currentFamilyId + ":" + name;
+      var pwModal = document.getElementById("password-modal");
+      var pwTitle = document.getElementById("pw-title");
+      var pwSubtitle = document.getElementById("pw-subtitle");
+      var pwConfirmRow = document.getElementById("pw-confirm-row");
+      var pwSubmitBtn = document.getElementById("pw-submit-btn");
+      var pwError = document.getElementById("pw-error");
+      var pwInput = document.getElementById("pw-input");
+      var pwConfirmInput = document.getElementById("pw-confirm");
+
+      pwInput.value = "";
+      pwConfirmInput.value = "";
+      pwError.style.display = "none";
+
+      if (!parentPasswords[pwKey]) {
+        pwTitle.textContent = "Create Password";
+        pwSubtitle.textContent = "Set a password for " + name + "'s account.";
+        pwConfirmRow.style.display = "flex";
+        pwSubmitBtn.textContent = "Create";
+      } else {
+        pwTitle.textContent = "Enter Password";
+        pwSubtitle.textContent = "Welcome back, " + name + "!";
+        pwConfirmRow.style.display = "none";
+        pwSubmitBtn.textContent = "Log In";
+      }
+
+      pwModal.classList.add("open");
+      setTimeout(function() { pwInput.focus(); }, 100);
+      return;
+    }
+
+    completeLogin(name);
+  }
+
+  function completeLogin(name) {
+    currentUser = name;
+    sessionStorage.setItem("mch_familyId", currentFamilyId);
+    sessionStorage.setItem("mch_user", name);
+    var member = getMember(name);
+
+    // Hide all screens, show app
+    document.querySelectorAll(".screen").forEach(function(s) { s.classList.remove("active"); });
+    document.getElementById("app").style.display = "block";
+
+    // Show app switcher arrow if Kids Bank is enabled
+    var arrow = document.getElementById("app-switcher-arrow");
+    if (familyData.apps && familyData.apps.indexOf("bank") !== -1) {
+      arrow.style.display = "inline-flex";
+    } else {
+      arrow.style.display = "none";
+    }
+
+    // Set header
+    document.getElementById("user-avatar").textContent = member.avatar;
+    document.getElementById("user-avatar").className = "mini-avatar av-" + member.colorIdx;
+    document.getElementById("user-name-display").textContent = name;
+
+    // Build assignee dropdown for this family
+    buildAssigneeDropdown();
+
+    // Parents see form, kids see banner
+    var form = document.getElementById("add-form");
+    var kidBanner = document.getElementById("kid-banner");
+    if (member.role === "parent") {
+      form.style.display = "flex";
+      kidBanner.style.display = "none";
+    } else {
+      form.style.display = "none";
+      kidBanner.style.display = "block";
+    }
+
+    currentFilter = "all";
+    document.querySelectorAll(".filters button").forEach(function(b) { b.classList.remove("active"); });
+    document.querySelector('.filters button[data-filter="all"]').classList.add("active");
+
+    render();
+    updateFriendsBadge();
+    // Show welcome guide on first login
+    setTimeout(showIntroIfNew, 400);
+  }
+
+  function submitPassword() {
+    var name = pendingLoginName;
+    var pwKey = currentFamilyId + ":" + name;
+    var pwInput = document.getElementById("pw-input");
+    var pwConfirmInput = document.getElementById("pw-confirm");
+    var pwError = document.getElementById("pw-error");
+
+    if (!parentPasswords[pwKey]) {
+      if (pwInput.value.length < 1) {
+        pwError.textContent = "Please enter a password.";
+        pwError.style.display = "block";
+        return;
+      }
+      if (pwInput.value !== pwConfirmInput.value) {
+        pwError.textContent = "Passwords do not match.";
+        pwError.style.display = "block";
+        return;
+      }
+      parentPasswords[pwKey] = pwInput.value;
+      savePasswords(parentPasswords);
+    } else {
+      if (pwInput.value !== parentPasswords[pwKey]) {
+        pwError.textContent = "Incorrect password.";
+        pwError.style.display = "block";
+        return;
+      }
+    }
+
+    closePwModal();
+    completeLogin(name);
+  }
+
+  function closePwModal() {
+    document.getElementById("password-modal").classList.remove("open");
+    pendingLoginName = null;
+  }
+
+  document.getElementById("pw-input").addEventListener("keydown", function(e) { if (e.key === "Enter") submitPassword(); });
+  document.getElementById("pw-confirm").addEventListener("keydown", function(e) { if (e.key === "Enter") submitPassword(); });
+
+  function logout() {
+    saveCurrent();
+    currentUser = null;
+    sessionStorage.removeItem("mch_familyId");
+    sessionStorage.removeItem("mch_user");
+    document.getElementById("app").style.display = "none";
+    document.getElementById("app-switcher-arrow").style.display = "none";
+    document.getElementById("app-switcher-dropdown").classList.remove("open");
+    showLoginScreen();
+  }
+
+  // ══════════════════════════════════
+  // APP SWITCHER DROPDOWN
+  // ══════════════════════════════════
+
+  function toggleAppSwitcher() {
+    document.getElementById("app-switcher-dropdown").classList.toggle("open");
+  }
+
+  document.addEventListener("click", function(e) {
+    var arrow = document.getElementById("app-switcher-arrow");
+    var dd = document.getElementById("app-switcher-dropdown");
+    if (arrow && !arrow.contains(e.target) && dd && !dd.contains(e.target)) {
+      dd.classList.remove("open");
+    }
+  });
+
+  // ══════════════════════════════════
+  // KIDS BANK OFFER
+  // ══════════════════════════════════
+
+  function offerKidsBank() {
+    if (familyData.apps && familyData.apps.indexOf("bank") !== -1) {
+      showLoginScreen();
+      return;
+    }
+    document.getElementById("kids-bank-offer-modal").classList.add("open");
+  }
+
+  function enableKidsBank() {
+    document.getElementById("kids-bank-offer-modal").classList.remove("open");
+    if (!familyData.apps) familyData.apps = ["chores"];
+    if (familyData.apps.indexOf("bank") === -1) familyData.apps.push("bank");
+    if (!familyData.bank) {
+      familyData.bank = { interestRate: 5, interestPeriod: "weekly", accounts: {} };
+      familyData.members.forEach(function(m) {
+        if (m.role === "kid") {
+          familyData.bank.accounts[m.name] = { spending: 0, savings: 0, transactions: [], nextTxId: 1 };
+        }
+      });
+    }
+    saveCurrent();
+    showLoginScreen();
+  }
+
+  function skipKidsBank() {
+    document.getElementById("kids-bank-offer-modal").classList.remove("open");
+    if (!familyData.apps) familyData.apps = ["chores"];
+    saveCurrent();
+    showLoginScreen();
+  }
+
+  // ══════════════════════════════════
+  // HELPERS
+  // ══════════════════════════════════
+
+  function isParent() {
+    if (!currentUser || !familyData) return false;
+    var m = getMember(currentUser);
+    return m && m.role === "parent";
+  }
+
+  function getKids() {
+    return familyData.members.filter(function(m) { return m.role === "kid"; });
+  }
+
+  function visibleChores() {
+    if (isParent()) return familyData.chores;
+    return familyData.chores.filter(function(c) {
+      return c.assignees.indexOf(currentUser) >= 0 || c.assignees.indexOf("Anyone") >= 0;
+    });
+  }
+
+  function esc(str) {
+    var d = document.createElement("div");
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  var choreIcons = {
+    "dish": "\uD83C\uDF7D\uFE0F", "dishes": "\uD83C\uDF7D\uFE0F", "wash dish": "\uD83C\uDF7D\uFE0F",
+    "vacuum": "\uD83E\uDDF9", "sweep": "\uD83E\uDDF9", "mop": "\uD83E\uDDF9",
+    "trash": "\uD83D\uDDD1\uFE0F", "garbage": "\uD83D\uDDD1\uFE0F",
+    "bathroom": "\uD83D\uDEBF", "toilet": "\uD83D\uDEBD", "shower": "\uD83D\uDEBF",
+    "lawn": "\uD83C\uDF3F", "mow": "\uD83C\uDF3F", "yard": "\uD83C\uDF3F", "garden": "\uD83C\uDF31",
+    "bedroom": "\uD83D\uDECF\uFE0F", "tidy": "\uD83D\uDECF\uFE0F", "bed": "\uD83D\uDECF\uFE0F",
+    "laundry": "\uD83D\uDC55", "clothes": "\uD83D\uDC55", "fold": "\uD83D\uDC55",
+    "cook": "\uD83C\uDF73", "dinner": "\uD83C\uDF73", "lunch": "\uD83C\uDF73", "meal": "\uD83C\uDF73",
+    "grocery": "\uD83D\uDED2", "shopping": "\uD83D\uDED2",
+    "pet": "\uD83D\uDC3E", "dog": "\uD83D\uDC15", "cat": "\uD83D\uDC08", "feed": "\uD83D\uDC3E",
+    "car": "\uD83D\uDE97", "homework": "\uD83D\uDCDA", "study": "\uD83D\uDCDA", "read": "\uD83D\uDCD6",
+    "water": "\uD83D\uDCA7", "plant": "\uD83E\uDEB4",
+    "dust": "\u2728", "wipe": "\uD83E\uDDFD", "scrub": "\uD83E\uDDFD",
+    "window": "\uD83E\uDE9F", "mail": "\uD83D\uDCEC", "organize": "\uD83D\uDCC2"
+  };
+
+  function getChoreIcon(name) {
+    var lower = name.toLowerCase();
+    for (var keyword in choreIcons) {
+      if (lower.indexOf(keyword) >= 0) return choreIcons[keyword];
+    }
+    return "\u2705";
+  }
+
+  function starsHTML(count) {
+    var s = "";
+    for (var i = 1; i <= count; i++) s += '<span class="star-filled">\u2605</span>';
+    return s;
+  }
+
+  function getScore(personName) {
+    var choreStars = familyData.chores
+      .filter(function(c) { return c.status === "approved" && (c.assignees.indexOf(personName) >= 0 || c.assignees.indexOf("Anyone") >= 0); })
+      .reduce(function(sum, c) { return sum + c.stars; }, 0);
+    var bonusStars = (familyData.bonuses || [])
+      .filter(function(b) { return b.who === personName; })
+      .reduce(function(sum, b) { return sum + b.amount; }, 0);
+    return choreStars + bonusStars;
+  }
+
+  function getBalance(personName) {
+    var earned = getScore(personName);
+    var used = familyData.spent[personName] || 0;
+    return earned - used;
+  }
+
+  function buildAssigneeDropdown() {
+    var dd = document.getElementById("assignee-dropdown");
+    var kids = getKids();
+    dd.innerHTML = '<label><input type="checkbox" value="Anyone" /> Anyone</label>' +
+      kids.map(function(k) {
+        return '<label><input type="checkbox" value="' + esc(k.name) + '" /> ' + k.avatar + ' ' + esc(k.name) + '</label>';
+      }).join("");
+  }
+
+  // ══════════════════════════════════
+  // RENDER
+  // ══════════════════════════════════
+
+  function renderScoreboard() {
+    var scoreboard = document.getElementById("scoreboard");
+    var kids = getKids();
+    var people = isParent() ? kids.map(function(k) { return k.name; }) : [currentUser];
+
+    scoreboard.innerHTML = people.map(function(name) {
+      var m = getMember(name);
+      var score = getScore(name);
+      var bal = getBalance(name);
+      return '<div class="score-card">' +
+        '<div class="score-avatar">' + m.avatar + '</div>' +
+        '<div class="score-info">' +
+          '<span class="score-name">' + esc(name) + '</span>' +
+          '<span class="score-stars">' + score + ' \u2605 earned \u00B7 ' + bal + ' \u2605 to spend</span>' +
+        '</div>' +
+        (isParent() ? '<div class="score-btns"><button class="bonus-btn" onclick="openBonusModal(\'' + esc(name).replace(/'/g, "\\'") + '\')">+\u2605</button><button class="deduct-btn" onclick="openDeductModal(\'' + esc(name).replace(/'/g, "\\'") + '\')">\u2212\u2605</button></div>' : '') +
+      '</div>';
+    }).join("");
+
+    if (isParent()) {
+      var allLog = []
+        .concat((familyData.deductions || []).map(function(d) { return { who: d.who, reason: d.reason, amount: d.amount, bonus: false }; }))
+        .concat((familyData.bonuses || []).map(function(b) { return { who: b.who, reason: b.reason, amount: b.amount, bonus: true }; }));
+      if (allLog.length > 0) {
+        scoreboard.innerHTML += '<div class="deduction-log" style="width:100%;">' +
+          allLog.slice().reverse().map(function(d) {
+            return '<div class="deduction-item">' +
+              '<span class="d-who">' + esc(d.who) + '</span>' +
+              '<span class="d-reason">' + esc(d.reason) + '</span>' +
+              '<span class="d-cost' + (d.bonus ? ' bonus' : '') + '">' + (d.bonus ? '+' : '\u2212') + d.amount + ' \u2605</span>' +
+            '</div>';
+          }).join("") +
+        '</div>';
+      }
+    }
+  }
+
+  function render() {
+    var list = visibleChores();
+
+    list = list.filter(function(c) {
+      if (currentFilter === "pending") return c.status === "pending" || c.status === "waiting";
+      if (currentFilter === "done") return c.status === "approved";
+      return true;
+    });
+
+    var myChores = visibleChores();
+    document.getElementById("stat-pending").textContent = myChores.filter(function(c) { return c.status !== "approved"; }).length;
+    document.getElementById("stat-done").textContent = myChores.filter(function(c) { return c.status === "approved"; }).length;
+
+    renderScoreboard();
+
+    if (list.length === 0) {
+      document.getElementById("chore-list").innerHTML = '<div class="empty-state">No chores here \u2014 nice work!</div>';
+      return;
+    }
+
+    var showDelete = isParent();
+
+    document.getElementById("chore-list").innerHTML = list.map(function(c) {
+      var stateClass = c.status === "approved" ? "approved" : c.status === "waiting" ? "pending-approval" : "";
+      var canClick = c.status === "pending" && !isParent();
+      var showApprove = isParent() && c.status === "waiting";
+      var hasPhoto = !!c.photo;
+      var photoHTML = hasPhoto
+        ? '<img class="chore-photo-thumb" src="' + c.photo + '" alt="Proof" onclick="event.stopPropagation(); openLightbox(' + c.id + ')" />'
+        : '';
+      var showCamera = !isParent() && c.status === "pending";
+
+      return '<div class="chore-item ' + stateClass + '" data-id="' + c.id + '" ' + (canClick ? 'onclick="startPhotoUpload(' + c.id + ')"' : '') + '>' +
+        '<div class="chore-check-overlay"></div>' +
+        (showDelete ? '<button class="chore-delete" onclick="event.stopPropagation(); deleteChore(' + c.id + ')" title="Remove">\u2715</button>' : '') +
+        (showApprove ? '<button class="chore-approve" onclick="event.stopPropagation(); approveChore(' + c.id + ')">Approve \u2605</button>' : '') +
+        (hasPhoto ? '<div class="photo-badge">\uD83D\uDCF7</div>' : '') +
+        (hasPhoto ? photoHTML : '<div class="chore-icon">' + getChoreIcon(c.name) + '</div>') +
+        '<div class="chore-name">' + esc(c.name) + '</div>' +
+        '<div class="chore-stars">' + starsHTML(c.stars) + '</div>' +
+        (c.status === "waiting" && !isParent() ? '<div class="pending-label">Waiting for approval</div>' : '') +
+        (showCamera ? '<div class="photo-upload-label">\uD83D\uDCF8 Tap to submit</div>' : '') +
+        (c.comment ? '<div class="chore-comment-display">\uD83D\uDCAC ' + esc(c.comment) + '</div>' : '') +
+        '<div class="chore-meta">' + c.assignees.map(esc).join(", ") + '</div>' +
+      '</div>';
+    }).join("");
+
+    saveCurrent();
+  }
+
+  // ══════════════════════════════════
+  // SUBMIT CHORE (comment + optional photo)
+  // ══════════════════════════════════
+
+  var photoInput = document.getElementById("photo-input");
+  var uploadingChoreId = null;
+
+  function startPhotoUpload(id) {
+    var chore = familyData.chores.find(function(c) { return c.id === id; });
+    if (!chore || chore.status !== "pending") return;
+    uploadingChoreId = id;
+    document.getElementById("submit-chore-name").textContent = chore.name;
+    document.getElementById("submit-chore-comment").value = "";
+    document.getElementById("submit-chore-modal").classList.add("open");
+  }
+
+  function closeSubmitChoreModal() {
+    document.getElementById("submit-chore-modal").classList.remove("open");
+    uploadingChoreId = null;
+  }
+
+  function submitChoreWithComment(withPhoto) {
+    var chore = familyData.chores.find(function(c) { return c.id === uploadingChoreId; });
+    if (!chore) { closeSubmitChoreModal(); return; }
+    var comment = document.getElementById("submit-chore-comment").value.trim();
+    if (comment) chore.comment = comment;
+    if (withPhoto) {
+      // Close modal and open file picker; photo listener will finalize status
+      document.getElementById("submit-chore-modal").classList.remove("open");
+      photoInput.value = "";
+      photoInput.click();
+    } else {
+      chore.status = "waiting";
+      saveCurrent();
+      uploadingChoreId = null;
+      closeSubmitChoreModal();
+      render();
+    }
+  }
+
+  photoInput.addEventListener("change", function(e) {
+    var file = e.target.files[0];
+    if (!file || !uploadingChoreId) return;
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var chore = familyData.chores.find(function(c) { return c.id === uploadingChoreId; });
+      if (chore) {
+        chore.photo = ev.target.result;
+        chore.status = "waiting";
+        saveCurrent();
+      }
+      uploadingChoreId = null;
+      render();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function openLightbox(choreId) {
+    var chore = familyData.chores.find(function(c) { return c.id === parseInt(choreId); });
+    if (!chore || !chore.photo) return;
+    document.getElementById("lightbox-img").src = chore.photo;
+    document.getElementById("lightbox").classList.add("open");
+  }
+
+  function closeLightbox() {
+    document.getElementById("lightbox").classList.remove("open");
+  }
+
+  // ══════════════════════════════════
+  // CHORE ACTIONS
+  // ══════════════════════════════════
+
+  function approveChore(id) {
+    if (!isParent()) return;
+    var chore = familyData.chores.find(function(c) { return c.id === id; });
+    if (chore && chore.status === "waiting") chore.status = "approved";
+    render();
+  }
+
+  function deleteChore(id) {
+    if (!isParent()) return;
+    familyData.chores = familyData.chores.filter(function(c) { return c.id !== id; });
+    render();
+  }
+
+  // Assignee picker
+  document.getElementById("assignee-toggle").addEventListener("click", function() {
+    document.getElementById("assignee-dropdown").classList.toggle("open");
+  });
+
+  document.addEventListener("click", function(e) {
+    if (!e.target.closest(".assignee-picker")) {
+      document.getElementById("assignee-dropdown").classList.remove("open");
+    }
+  });
+
+  document.getElementById("assignee-dropdown").addEventListener("change", function() {
+    var checked = Array.from(document.getElementById("assignee-dropdown").querySelectorAll("input:checked")).map(function(cb) { return cb.value; });
+    document.getElementById("assignee-toggle").textContent = checked.length ? checked.join(", ") : "Assign to...";
+  });
+
+  // Stars picker
+  var selectedStars = 1;
+  var starBtns = document.querySelectorAll("#stars-picker .star-btn");
+
+  function updateStarPicker() {
+    starBtns.forEach(function(btn) {
+      btn.classList.toggle("active", parseInt(btn.dataset.val) <= selectedStars);
+    });
+  }
+
+  starBtns.forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      selectedStars = parseInt(btn.dataset.val);
+      updateStarPicker();
+    });
+  });
+  updateStarPicker();
+
+  // Add chore form
+  document.getElementById("add-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+    if (!isParent()) return;
+    var name = document.getElementById("chore-input").value.trim();
+    if (!name) return;
+    var assignees = Array.from(document.getElementById("assignee-dropdown").querySelectorAll("input:checked")).map(function(cb) { return cb.value; });
+    if (assignees.length === 0) { document.getElementById("assignee-toggle").focus(); return; }
+
+    familyData.chores.push({
+      id: familyData.nextChoreId++,
+      name: name,
+      freq: document.getElementById("freq-input").value,
+      assignees: assignees,
+      stars: selectedStars,
+      status: "pending",
+      photo: null
+    });
+
+    document.getElementById("chore-input").value = "";
+    document.getElementById("assignee-dropdown").querySelectorAll("input").forEach(function(cb) { cb.checked = false; });
+    document.getElementById("assignee-toggle").textContent = "Assign to...";
+    selectedStars = 1;
+    updateStarPicker();
+    render();
+  });
+
+  // Filters
+  document.querySelectorAll(".filters button").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".filters button").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  // ══════════════════════════════════
+  // PAGE SWITCHING
+  // ══════════════════════════════════
+
+  function switchPage(page) {
+    document.querySelectorAll(".page-content").forEach(function(el) { el.classList.remove("active"); });
+    document.querySelectorAll(".page-tabs button").forEach(function(b) { b.classList.remove("active"); });
+
+    document.getElementById("page-" + page).classList.add("active");
+    var tabs = document.querySelectorAll(".page-tabs button");
+    var tabMap = { chores: 0, leaderboard: 1, shop: 2 };
+    tabs[tabMap[page]].classList.add("active");
+
+    if (page === "shop") renderShop();
+    if (page === "leaderboard") renderLeaderboard();
+  }
+
+  // ══════════════════════════════════
+  // LEADERBOARD (cross-family!)
+  // ══════════════════════════════════
+
+  // ══════════════════════════════════
+  // FRIENDS
+  // ══════════════════════════════════
+
+  function generateFamilyCode() {
+    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    var code = "";
+    for (var i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    return code;
+  }
+
+  function ensureFamilyCode(fam, families) {
+    if (fam.familyCode) return;
+    // Generate a code that doesn't clash with any existing code
+    var existing = Object.values(families).map(function(f) { return f.familyCode; });
+    var code;
+    do { code = generateFamilyCode(); } while (existing.indexOf(code) >= 0);
+    fam.familyCode = code;
+  }
+
+  function ensureFriendFields(fam) {
+    if (!fam.friends) fam.friends = [];
+    if (!fam.friendRequests) fam.friendRequests = { sent: [], received: [] };
+    if (!fam.friendRequests.sent) fam.friendRequests.sent = [];
+    if (!fam.friendRequests.received) fam.friendRequests.received = [];
+    if (!fam.friendSuggestions) fam.friendSuggestions = [];
+  }
+
+  function sendFriendRequest(targetFid) {
+    var families = loadFamilies();
+    var myFam = families[currentFamilyId];
+    var targetFam = families[targetFid];
+    if (!myFam || !targetFam) return;
+    ensureFriendFields(myFam);
+    ensureFriendFields(targetFam);
+    if (myFam.friends.indexOf(targetFid) >= 0) return;
+    if (myFam.friendRequests.sent.indexOf(targetFid) >= 0) return;
+    // Remove from suggestions if present
+    myFam.friendSuggestions = myFam.friendSuggestions.filter(function(f) { return f !== targetFid; });
+    myFam.friendRequests.sent.push(targetFid);
+    targetFam.friendRequests.received.push(currentFamilyId);
+    families[currentFamilyId] = myFam;
+    families[targetFid] = targetFam;
+    familyData = myFam;
+    saveFamilies(families);
+    renderFriendsModal();
+  }
+
+  function suggestFriend(targetFid) {
+    var families = loadFamilies();
+    var myFam = families[currentFamilyId];
+    if (!myFam) return;
+    ensureFriendFields(myFam);
+    if (myFam.friends.indexOf(targetFid) >= 0) return;
+    if (myFam.friendRequests.sent.indexOf(targetFid) >= 0) return;
+    if (myFam.friendSuggestions.indexOf(targetFid) >= 0) return;
+    myFam.friendSuggestions.push(targetFid);
+    families[currentFamilyId] = myFam;
+    familyData = myFam;
+    saveFamilies(families);
+    renderFriendsModal();
+  }
+
+  function approveSuggestion(targetFid) {
+    sendFriendRequest(targetFid);
+  }
+
+  function dismissSuggestion(targetFid) {
+    var families = loadFamilies();
+    var myFam = families[currentFamilyId];
+    if (!myFam) return;
+    ensureFriendFields(myFam);
+    myFam.friendSuggestions = myFam.friendSuggestions.filter(function(f) { return f !== targetFid; });
+    families[currentFamilyId] = myFam;
+    familyData = myFam;
+    saveFamilies(families);
+    renderFriendsModal();
+  }
+
+  function acceptFriendRequest(requesterFid) {
+    var families = loadFamilies();
+    var myFam = families[currentFamilyId];
+    var requesterFam = families[requesterFid];
+    if (!myFam || !requesterFam) return;
+    ensureFriendFields(myFam);
+    ensureFriendFields(requesterFam);
+    if (myFam.friends.indexOf(requesterFid) < 0) myFam.friends.push(requesterFid);
+    if (requesterFam.friends.indexOf(currentFamilyId) < 0) requesterFam.friends.push(currentFamilyId);
+    myFam.friendRequests.received = myFam.friendRequests.received.filter(function(f) { return f !== requesterFid; });
+    requesterFam.friendRequests.sent = requesterFam.friendRequests.sent.filter(function(f) { return f !== currentFamilyId; });
+    families[currentFamilyId] = myFam;
+    families[requesterFid] = requesterFam;
+    familyData = myFam;
+    saveFamilies(families);
+    renderFriendsModal();
+  }
+
+  function declineFriendRequest(requesterFid) {
+    var families = loadFamilies();
+    var myFam = families[currentFamilyId];
+    var requesterFam = families[requesterFid];
+    if (!myFam) return;
+    ensureFriendFields(myFam);
+    myFam.friendRequests.received = myFam.friendRequests.received.filter(function(f) { return f !== requesterFid; });
+    if (requesterFam) {
+      ensureFriendFields(requesterFam);
+      requesterFam.friendRequests.sent = requesterFam.friendRequests.sent.filter(function(f) { return f !== currentFamilyId; });
+      families[requesterFid] = requesterFam;
+    }
+    families[currentFamilyId] = myFam;
+    familyData = myFam;
+    saveFamilies(families);
+    renderFriendsModal();
+  }
+
+  function removeFriend(friendFid) {
+    var families = loadFamilies();
+    var myFam = families[currentFamilyId];
+    var friendFam = families[friendFid];
+    if (!myFam) return;
+    ensureFriendFields(myFam);
+    myFam.friends = myFam.friends.filter(function(f) { return f !== friendFid; });
+    if (friendFam) {
+      ensureFriendFields(friendFam);
+      friendFam.friends = friendFam.friends.filter(function(f) { return f !== currentFamilyId; });
+      families[friendFid] = friendFam;
+    }
+    families[currentFamilyId] = myFam;
+    familyData = myFam;
+    saveFamilies(families);
+    renderFriendsModal();
+  }
+
+  function renderLeaderboard() {
+    var el = document.getElementById("leaderboard-list");
+
+    // Refresh from server to get latest data from all families
+    if (_useServer) {
+      fetch("/api/data").then(function(r) { return r.json(); }).then(function(data) {
+        _cache.families = data.families;
+        _cache.passwords = data.passwords;
+        _renderLeaderboardInner();
+      }).catch(function() { _renderLeaderboardInner(); });
+    } else {
+      _renderLeaderboardInner();
+    }
+  }
+
+  function findFamilyByName(name) {
+    var families = loadFamilies();
+    return Object.keys(families).find(function(fid) {
+      return fid !== currentFamilyId &&
+        (families[fid].name || "").toLowerCase() === name.toLowerCase();
+    }) || null;
+  }
+
+  function sendFriendRequestByCode() {
+    var inp = document.getElementById("add-friend-code-input");
+    var err = document.getElementById("add-friend-code-error");
+    var name = (inp ? inp.value.trim() : "");
+    if (!name) { err.textContent = "Enter a family name first."; err.style.display = "block"; return; }
+    var targetFid = findFamilyByName(name);
+    var myFam = loadFamilies()[currentFamilyId];
+    ensureFriendFields(myFam);
+    if (!targetFid) { err.textContent = "No family found with that name."; err.style.display = "block"; return; }
+    if (myFam.friends.indexOf(targetFid) >= 0) { err.textContent = "You are already friends with that family!"; err.style.display = "block"; return; }
+    if (myFam.friendRequests.sent.indexOf(targetFid) >= 0) { err.textContent = "You already sent a request to that family."; err.style.display = "block"; return; }
+    err.style.display = "none";
+    sendFriendRequest(targetFid);
+  }
+
+  function suggestFriendByCode() {
+    var inp = document.getElementById("add-friend-code-input");
+    var err = document.getElementById("add-friend-code-error");
+    var name = (inp ? inp.value.trim() : "");
+    if (!name) { err.textContent = "Enter a family name first."; err.style.display = "block"; return; }
+    var targetFid = findFamilyByName(name);
+    var myFam = loadFamilies()[currentFamilyId];
+    ensureFriendFields(myFam);
+    if (!targetFid) { err.textContent = "No family found with that name."; err.style.display = "block"; return; }
+    if (myFam.friends.indexOf(targetFid) >= 0) { err.textContent = "You are already friends with that family!"; err.style.display = "block"; return; }
+    if (myFam.friendSuggestions.indexOf(targetFid) >= 0) { err.textContent = "Already suggested — ask a parent to approve it."; err.style.display = "block"; return; }
+    err.style.display = "none";
+    suggestFriend(targetFid);
+  }
+
+  function openFriendsModal() {
+    renderFriendsModal();
+    document.getElementById("friends-modal").classList.add("open");
+  }
+
+  function closeFriendsModal() {
+    document.getElementById("friends-modal").classList.remove("open");
+  }
+
+  function renderFriendsModal() {
+    var families = loadFamilies();
+    var myFam = families[currentFamilyId];
+    if (!myFam) return;
+    ensureFriendFields(myFam);
+
+    // Show family name at the top so others can search for them
+    var html = '<div style="background:var(--accent-light);border:1.5px solid var(--accent);border-radius:12px;padding:0.9rem 1rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:0.75rem;">' +
+      '<div style="flex:1;">' +
+        '<div style="font-size:0.75rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.05em;">Your Family Name</div>' +
+        '<div style="font-size:1.3rem;font-weight:800;color:var(--text);">' + esc(myFam.name) + '</div>' +
+        '<div style="font-size:0.75rem;color:var(--text-muted);">Other families can search this name to add you</div>' +
+      '</div>' +
+      '<button onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + esc(myFam.name) + '\').then(function(){var b=document.getElementById(\'copy-code-btn\');b.textContent=\'Copied!\';setTimeout(function(){b.textContent=\'Copy\';},1500);})" ' +
+        'id="copy-code-btn" style="padding:0.4rem 0.8rem;background:var(--accent);color:white;border:none;border-radius:8px;font-size:0.8rem;font-weight:700;cursor:pointer;">Copy</button>' +
+    '</div>';
+
+    // Incoming requests
+    var incoming = myFam.friendRequests.received.filter(function(fid) { return families[fid]; });
+    if (incoming.length > 0) {
+      html += '<div class="friends-section-title">Friend Requests</div>';
+      incoming.forEach(function(fid) {
+        var f = families[fid];
+        var memberNames = f.members.map(function(m) { return m.name; }).join(", ");
+        html += '<div class="friend-card">' +
+          '<div class="friend-card-emoji">' + f.emoji + '</div>' +
+          '<div class="friend-card-info">' +
+            '<div class="friend-card-name">' + esc(f.name) + '</div>' +
+            '<div class="friend-card-members">' + esc(memberNames) + '</div>' +
+          '</div>' +
+          (isParent()
+            ? '<div class="friend-btn-row">' +
+                '<button class="friend-btn accept" onclick="acceptFriendRequest(\'' + fid + '\')">Accept</button>' +
+                '<button class="friend-btn decline" onclick="declineFriendRequest(\'' + fid + '\')">Decline</button>' +
+              '</div>'
+            : '') +
+        '</div>';
+      });
+    }
+
+    // Current friends
+    var currentFriends = myFam.friends.filter(function(fid) { return families[fid]; });
+    if (currentFriends.length > 0) {
+      html += '<div class="friends-section-title">Friends</div>';
+      currentFriends.forEach(function(fid) {
+        var f = families[fid];
+        var memberNames = f.members.map(function(m) { return m.name; }).join(", ");
+        html += '<div class="friend-card">' +
+          '<div class="friend-card-emoji">' + f.emoji + '</div>' +
+          '<div class="friend-card-info">' +
+            '<div class="friend-card-name">' + esc(f.name) + '</div>' +
+            '<div class="friend-card-members">' + esc(memberNames) + '</div>' +
+          '</div>' +
+          (isParent()
+            ? '<div class="friend-btn-row"><button class="friend-btn remove" onclick="removeFriend(\'' + fid + '\')">Remove</button></div>'
+            : '') +
+        '</div>';
+      });
+    }
+
+    // Kids suggested — parents only
+    if (isParent()) {
+      var suggestions = myFam.friendSuggestions.filter(function(fid) { return families[fid]; });
+      if (suggestions.length > 0) {
+        html += '<div class="friends-section-title">Kids Suggested ✨</div>';
+        suggestions.forEach(function(fid) {
+          var f = families[fid];
+          var memberNames = f.members.map(function(m) { return m.name; }).join(", ");
+          html += '<div class="friend-card">' +
+            '<div class="friend-card-emoji">' + f.emoji + '</div>' +
+            '<div class="friend-card-info">' +
+              '<div class="friend-card-name">' + esc(f.name) + '</div>' +
+              '<div class="friend-card-members">' + esc(memberNames) + '</div>' +
+            '</div>' +
+            '<div class="friend-btn-row">' +
+              '<button class="friend-btn accept" onclick="approveSuggestion(\'' + fid + '\')">Approve</button>' +
+              '<button class="friend-btn decline" onclick="dismissSuggestion(\'' + fid + '\')">Dismiss</button>' +
+            '</div>' +
+          '</div>';
+        });
+      }
+    }
+
+    // Add by family name
+    var btnLabel = isParent() ? "Send Request" : "Suggest";
+    var btnAction = isParent() ? "sendFriendRequestByCode()" : "suggestFriendByCode()";
+    html += '<div class="friends-section-title">Add a Family</div>' +
+      '<div style="display:flex;gap:0.5rem;margin-bottom:0.5rem;">' +
+        '<input type="text" id="add-friend-code-input" placeholder="Search by family name..." ' +
+          'onkeydown="if(event.key===\'Enter\')' + btnAction + '" ' +
+          'style="flex:1;padding:0.5rem 0.75rem;border:1.5px solid var(--border);border-radius:8px;font-size:0.95rem;outline:none;" />' +
+        '<button class="friend-btn add" onclick="' + btnAction + '">' + btnLabel + '</button>' +
+      '</div>' +
+      '<div id="add-friend-code-error" style="color:#d9534f;font-size:0.8rem;display:none;margin-bottom:0.5rem;"></div>';
+
+    // Suggested by kids (kid's view — show as pending)
+    if (!isParent()) {
+      var mySuggestions = myFam.friendSuggestions.filter(function(fid) { return families[fid]; });
+      if (mySuggestions.length > 0) {
+        html += '<div class="friends-section-title">Waiting for Parent</div>';
+        mySuggestions.forEach(function(fid) {
+          var f = families[fid];
+          html += '<div class="friend-card">' +
+            '<div class="friend-card-emoji">' + f.emoji + '</div>' +
+            '<div class="friend-card-info">' +
+              '<div class="friend-card-name">' + esc(f.name) + '</div>' +
+              '<div class="friend-card-members">Suggested — waiting for a parent to approve</div>' +
+            '</div>' +
+            '<div class="friend-btn-row"><button class="friend-btn pending">Pending...</button></div>' +
+          '</div>';
+        });
+      }
+    }
+
+    // Pending sent requests
+    var pending = myFam.friendRequests.sent.filter(function(fid) { return families[fid]; });
+    if (pending.length > 0) {
+      html += '<div class="friends-section-title">Pending</div>';
+      pending.forEach(function(fid) {
+        var f = families[fid];
+        html += '<div class="friend-card">' +
+          '<div class="friend-card-emoji">' + f.emoji + '</div>' +
+          '<div class="friend-card-info">' +
+            '<div class="friend-card-name">' + esc(f.name) + '</div>' +
+            '<div class="friend-card-members">Request sent — waiting for them to accept</div>' +
+          '</div>' +
+          '<div class="friend-btn-row"><button class="friend-btn pending">Pending...</button></div>' +
+        '</div>';
+      });
+    }
+
+    if (html === "") {
+      html = '<div class="empty-state" style="text-align:left;padding:0;">No other families on the server yet. Once another family signs up, you can add them here.</div>';
+    }
+
+    document.getElementById("friends-modal-body").innerHTML = html;
+    updateFriendsBadge();
+  }
+
+  function updateFriendsBadge() {
+    var families = loadFamilies();
+    var myFam = families[currentFamilyId];
+    var badge = document.getElementById("friends-badge");
+    if (!badge) return;
+    if (!myFam) { badge.style.display = "none"; return; }
+    ensureFriendFields(myFam);
+    var incomingCount = myFam.friendRequests.received.filter(function(fid) { return families[fid]; }).length;
+    var suggestionCount = isParent()
+      ? myFam.friendSuggestions.filter(function(fid) { return families[fid]; }).length
+      : 0;
+    var count = incomingCount + suggestionCount;
+    if (count > 0) {
+      badge.textContent = count;
+      badge.style.display = "flex";
+    } else {
+      badge.style.display = "none";
+    }
+  }
+
+  function _renderLeaderboardInner() {
+    var el = document.getElementById("leaderboard-list");
+    var families = loadFamilies();
+    var myFam = families[currentFamilyId];
+    if (!myFam) return;
+    ensureFriendFields(myFam);
+
+    // Only show kids from own family + confirmed friends
+    var visibleFids = [currentFamilyId].concat(myFam.friends);
+    var allKids = [];
+
+    visibleFids.forEach(function(fid) {
+      var f = families[fid];
+      if (!f) return;
+      f.members.forEach(function(m) {
+        if (m.role === "kid") {
+          var earned = f.chores
+            .filter(function(c) { return c.status === "approved" && (c.assignees.indexOf(m.name) >= 0 || c.assignees.indexOf("Anyone") >= 0); })
+            .reduce(function(sum, c) { return sum + c.stars; }, 0);
+          var completed = f.chores.filter(function(c) { return c.status === "approved" && c.assignees.indexOf(m.name) >= 0; }).length;
+          allKids.push({
+            name: m.name,
+            familyName: f.name,
+            familyEmoji: f.emoji,
+            avatar: m.avatar,
+            colorIdx: m.colorIdx,
+            earned: earned,
+            completed: completed,
+            isCurrent: fid === currentFamilyId
+          });
+        }
+      });
+    });
+
+    allKids.sort(function(a, b) { return b.earned - a.earned; });
+    var maxStars = Math.max(1, allKids.length > 0 ? allKids[0].earned : 1);
+    var trophies = ["\uD83E\uDD47", "\uD83E\uDD48", "\uD83E\uDD49"];
+
+    if (allKids.length === 0) {
+      el.innerHTML = '<div class="empty-state">No kids to show yet!</div>';
+    } else {
+      el.innerHTML = allKids.map(function(r, i) {
+        var pct = Math.round((r.earned / maxStars) * 100);
+        return '<div class="lb-card ' + (i === 0 ? 'gold' : '') + '">' +
+          '<div class="lb-rank">' + (trophies[i] || (i + 1)) + '</div>' +
+          '<div class="lb-avatar av-' + r.colorIdx + '">' + r.avatar + '</div>' +
+          '<div class="lb-details">' +
+            '<div class="lb-name">' + esc(r.name) + '</div>' +
+            '<div class="lb-family-tag">' + r.familyEmoji + ' ' + esc(r.familyName) + (r.isCurrent ? ' (You)' : '') + '</div>' +
+            '<div class="lb-bar-wrap"><div class="lb-bar" style="width:' + pct + '%"></div></div>' +
+            '<div class="lb-stats">' +
+              '<span><span class="lb-stat-val">' + r.completed + '</span> done</span>' +
+              '<span><span class="lb-stat-val">' + r.earned + '</span> \u2605 earned</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="lb-stars-total">' + r.earned + ' \u2605</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    updateFriendsBadge();
+  }
+
+  // ══════════════════════════════════
+  // SHOP
+  // ══════════════════════════════════
+
+  function renderShop() {
+    var balanceEl = document.getElementById("shop-balance");
+    var gridEl = document.getElementById("shop-grid");
+    var historyEl = document.getElementById("redemption-history");
+    var rewardForm = document.getElementById("add-reward-form");
+
+    rewardForm.style.display = isParent() ? "flex" : "none";
+
+    if (isParent()) {
+      var kids = getKids();
+      balanceEl.innerHTML = '<div class="shop-balance-label">Star Balances</div>' +
+        '<div style="display:flex;gap:1.5rem;justify-content:center;margin-top:0.5rem;">' +
+        kids.map(function(k) {
+          return '<div><span style="font-size:1.2rem;">' + k.avatar + '</span> <strong style="color:#b8940a;">' + getBalance(k.name) + ' \u2605</strong></div>';
+        }).join("") +
+        '</div>';
+    } else {
+      var bal = getBalance(currentUser);
+      balanceEl.innerHTML = '<div class="shop-balance-label">Your Stars</div>' +
+        '<div class="shop-balance-amount">' + bal + ' \u2605</div>';
+    }
+
+    var userBal = isParent() ? Infinity : getBalance(currentUser);
+
+    gridEl.innerHTML = familyData.rewards.map(function(r) {
+      var canAfford = !isParent() && userBal >= r.cost;
+      var cantAfford = !isParent() && userBal < r.cost;
+      return '<div class="reward-card ' + (cantAfford ? 'cant-afford' : '') + '">' +
+        (isParent() ? '<button class="reward-edit" onclick="openEditModal(' + r.id + ')" title="Edit">\u270F\uFE0F</button>' : '') +
+        (isParent() ? '<button class="reward-delete" onclick="deleteReward(' + r.id + ')" title="Remove">\u2715</button>' : '') +
+        '<div class="reward-icon">' + r.icon + '</div>' +
+        '<div class="reward-name">' + esc(r.name) + '</div>' +
+        '<div class="reward-cost">' + r.cost + ' \u2605</div>' +
+        (!isParent() ? '<button class="reward-buy" ' + (canAfford ? '' : 'disabled') + ' onclick="buyReward(' + r.id + ')">Buy</button>' : '') +
+      '</div>';
+    }).join("");
+
+    if (familyData.rewards.length === 0) {
+      gridEl.innerHTML = '<div class="empty-state">No rewards yet \u2014 ask a parent to add some!</div>';
+    }
+
+    var myRedemptions = isParent()
+      ? familyData.redemptions
+      : familyData.redemptions.filter(function(r) { return r.who === currentUser; });
+
+    if (myRedemptions.length > 0) {
+      historyEl.innerHTML = '<h3>Redemption History</h3>' +
+        myRedemptions.slice().reverse().map(function(r) {
+          return '<div class="redemption-item">' +
+            '<span class="r-icon">' + r.icon + '</span>' +
+            '<span class="r-name">' + esc(r.name) + '</span>' +
+            (isParent() ? '<span class="r-who">' + esc(r.who) + '</span>' : '') +
+            '<span class="r-cost">-' + r.cost + ' \u2605</span>' +
+          '</div>';
+        }).join("");
+    } else {
+      historyEl.innerHTML = "";
+    }
+  }
+
+  function buyReward(rewardId) {
+    if (isParent()) return;
+    var reward = familyData.rewards.find(function(r) { return r.id === rewardId; });
+    if (!reward) return;
+    var bal = getBalance(currentUser);
+    if (bal < reward.cost) return;
+
+    familyData.spent[currentUser] = (familyData.spent[currentUser] || 0) + reward.cost;
+    familyData.redemptions.push({
+      name: reward.name, icon: reward.icon, cost: reward.cost,
+      who: currentUser, when: new Date().toLocaleDateString()
+    });
+
+    document.getElementById("celeb-emoji").textContent = reward.icon;
+    document.getElementById("celeb-title").textContent = "You got it!";
+    document.getElementById("celeb-sub").textContent = reward.name;
+    document.getElementById("celebration").classList.add("open");
+
+    renderShop();
+    renderScoreboard();
+    saveCurrent();
+  }
+
+  function closeCelebration() {
+    document.getElementById("celebration").classList.remove("open");
+  }
+
+  function deleteReward(id) {
+    if (!isParent()) return;
+    familyData.rewards = familyData.rewards.filter(function(r) { return r.id !== id; });
+    renderShop();
+    saveCurrent();
+  }
+
+  document.getElementById("add-reward-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+    if (!isParent()) return;
+    var name = document.getElementById("reward-name-input").value.trim();
+    var icon = document.getElementById("reward-icon-input").value.trim() || "\uD83C\uDF81";
+    var cost = parseInt(document.getElementById("reward-cost-input").value);
+    if (!name || !cost || cost < 1) return;
+
+    familyData.rewards.push({ id: familyData.nextRewardId++, name: name, icon: icon, cost: cost });
+    document.getElementById("reward-name-input").value = "";
+    document.getElementById("reward-icon-input").value = "";
+    document.getElementById("reward-cost-input").value = "";
+    renderShop();
+    saveCurrent();
+  });
+
+  // Edit reward modal
+  var editingRewardId = null;
+
+  function openEditModal(id) {
+    if (!isParent()) return;
+    var reward = familyData.rewards.find(function(r) { return r.id === id; });
+    if (!reward) return;
+    editingRewardId = id;
+    document.getElementById("edit-reward-icon").value = reward.icon;
+    document.getElementById("edit-reward-name").value = reward.name;
+    document.getElementById("edit-reward-cost").value = reward.cost;
+    document.getElementById("edit-modal").classList.add("open");
+  }
+
+  function closeEditModal() {
+    editingRewardId = null;
+    document.getElementById("edit-modal").classList.remove("open");
+  }
+
+  function saveRewardEdit() {
+    if (!editingRewardId) return;
+    var reward = familyData.rewards.find(function(r) { return r.id === editingRewardId; });
+    if (!reward) return;
+    var newIcon = document.getElementById("edit-reward-icon").value.trim() || "\uD83C\uDF81";
+    var newName = document.getElementById("edit-reward-name").value.trim();
+    var newCost = parseInt(document.getElementById("edit-reward-cost").value);
+    if (!newName || !newCost || newCost < 1) return;
+    reward.icon = newIcon;
+    reward.name = newName;
+    reward.cost = newCost;
+    closeEditModal();
+    renderShop();
+    saveCurrent();
+  }
+
+  // ══════════════════════════════════
+  // DEDUCTIONS
+  // ══════════════════════════════════
+
+  var deductingUser = null;
+
+  // Bonus stars
+  var bonusUser = null;
+
+  function openBonusModal(name) {
+    if (!isParent()) return;
+    bonusUser = name;
+    var m = getMember(name);
+    document.getElementById("bonus-who").textContent = m.avatar + " " + name;
+    document.getElementById("bonus-amount").value = 1;
+    document.getElementById("bonus-reason").value = "";
+    document.getElementById("bonus-modal").classList.add("open");
+  }
+
+  function closeBonusModal() {
+    bonusUser = null;
+    document.getElementById("bonus-modal").classList.remove("open");
+  }
+
+  function confirmBonus() {
+    if (!bonusUser || !isParent()) return;
+    var amount = parseInt(document.getElementById("bonus-amount").value);
+    var reason = document.getElementById("bonus-reason").value.trim() || "Bonus stars";
+    if (!amount || amount < 1) return;
+    if (!familyData.bonuses) familyData.bonuses = [];
+    familyData.bonuses.push({ who: bonusUser, amount: amount, reason: reason });
+    closeBonusModal();
+    renderScoreboard();
+    renderShop();
+    saveCurrent();
+  }
+
+  // Deduct stars
+  function openDeductModal(name) {
+    if (!isParent()) return;
+    deductingUser = name;
+    var m = getMember(name);
+    document.getElementById("deduct-who").textContent = m.avatar + " " + name;
+    document.getElementById("deduct-amount").value = 1;
+    document.getElementById("deduct-reason").value = "";
+    document.getElementById("deduct-modal").classList.add("open");
+  }
+
+  function closeDeductModal() {
+    deductingUser = null;
+    document.getElementById("deduct-modal").classList.remove("open");
+  }
+
+  function confirmDeduct() {
+    if (!deductingUser || !isParent()) return;
+    var amount = parseInt(document.getElementById("deduct-amount").value);
+    var reason = document.getElementById("deduct-reason").value.trim() || "No reason given";
+    if (!amount || amount < 1) return;
+
+    familyData.spent[deductingUser] = (familyData.spent[deductingUser] || 0) + amount;
+    familyData.deductions.push({ who: deductingUser, amount: amount, reason: reason });
+
+    closeDeductModal();
+    renderScoreboard();
+    renderShop();
+    saveCurrent();
+  }
+
+  // ══════════════════════════════════
+  // INIT
+  // ══════════════════════════════════
+
+  initDataLayer(function() {
+    parentPasswords = loadPasswords();
+
+    // Migrate existing localStorage data if no families exist yet
+    var families = loadFamilies();
+    if (Object.keys(families).length === 0 && localStorage.getItem("mch_passwords")) {
+      var oldPw = JSON.parse(localStorage.getItem("mch_passwords") || "{}");
+      if (Object.keys(oldPw).length > 0) {
+        var defaultFamily = {
+          name: "Our Family",
+          emoji: "\uD83C\uDFE0",
+          members: [
+            { name: "Dad", role: "parent", avatar: "\uD83D\uDC3C", colorIdx: 0 },
+            { name: "Mom", role: "parent", avatar: "\uD83D\uDC34", colorIdx: 1 },
+            { name: "Dorothy", role: "kid", avatar: "\uD83D\uDC2C", colorIdx: 2 },
+            { name: "Shafer", role: "kid", avatar: "\uD83D\uDC39", colorIdx: 3 }
+          ],
+          chores: [],
+          rewards: [
+            { id: 1, name: "Extra screen time (30 min)", icon: "\uD83D\uDCF1", cost: 3 },
+            { id: 2, name: "Pick whats for dinner", icon: "\uD83C\uDF55", cost: 5 },
+            { id: 3, name: "Stay up 30 min late", icon: "\uD83C\uDF19", cost: 4 },
+            { id: 4, name: "Movie night pick", icon: "\uD83C\uDFAC", cost: 6 },
+            { id: 5, name: "Skip one chore", icon: "\uD83C\uDF89", cost: 8 }
+          ],
+          spent: {},
+          deductions: [],
+          bonuses: [],
+          redemptions: [],
+          friends: [],
+          friendRequests: { sent: [], received: [] },
+          nextChoreId: 1,
+          nextRewardId: 6
+        };
+
+        var newPw = {};
+        for (var key in oldPw) {
+          newPw["fam_default:" + key] = oldPw[key];
+        }
+
+        families["fam_default"] = defaultFamily;
+        saveFamilies(families);
+        parentPasswords = newPw;
+        savePasswords(newPw);
+      }
+    }
+
+    // Backfill family codes for any existing families that don't have one
+    var allFamilies = loadFamilies();
+    var needsSave = false;
+    Object.keys(allFamilies).forEach(function(fid) {
+      if (!allFamilies[fid].familyCode) {
+        ensureFamilyCode(allFamilies[fid], allFamilies);
+        needsSave = true;
+      }
+    });
+    if (needsSave) saveFamilies(allFamilies);
+
+    // Restore session if the user just refreshed the page
+    var savedFamilyId = sessionStorage.getItem("mch_familyId");
+    var savedUser = sessionStorage.getItem("mch_user");
+    var families = loadFamilies();
+    if (savedFamilyId && savedUser && families[savedFamilyId] && families[savedFamilyId].members.find(function(m) { return m.name === savedUser; })) {
+      currentFamilyId = savedFamilyId;
+      familyData = families[savedFamilyId];
+      completeLogin(savedUser);
+    } else {
+      // Start on family select screen
+      renderFamilySelect();
+    }
+
+  });
+
+  // ══════════════════════════════════
+  // WELCOME / INSTRUCTION MANUAL
+  // ══════════════════════════════════
+
+  var introCurrentStep = 0;
+
+  var introSteps = [
+    {
+      icon: "🏠",
+      title: "Welcome to MyCleanHouse.org!",
+      desc: "This is your family's chore hub. Parents assign chores, kids earn stars, and everyone can see the scoreboard. Let's show you how it works!"
+    },
+    {
+      icon: "📋",
+      title: "Parents Add Chores",
+      desc: "Tap the <b>+ Add Chore</b> form at the top to create a chore. Pick who it's for, how many stars it's worth, and how often it needs to be done."
+    },
+    {
+      icon: "⭐",
+      title: "Kids Earn Stars",
+      desc: "When a chore is done, kids tap <b>Mark Done</b> and can snap a photo as proof. Parents approve it and the stars are awarded automatically."
+    },
+    {
+      icon: "🎁",
+      title: "Spend Stars in the Shop",
+      desc: "Kids can redeem their stars for rewards like extra screen time or picking dinner. Head to the <b>Shop</b> tab to see all the rewards — parents can customize them too!"
+    }
+  ];
+
+  function showIntroIfNew() {
+    var fam = loadFamilies()[currentFamilyId];
+    if (!fam || fam.hasSeenIntro) return;
+    introCurrentStep = 0;
+    renderIntroStep();
+    document.getElementById("intro-modal").classList.add("open");
+  }
+
+  function renderIntroStep() {
+    var step = introSteps[introCurrentStep];
+    var total = introSteps.length;
+    document.getElementById("intro-steps").innerHTML =
+      '<div class="intro-step-icon">' + step.icon + '</div>' +
+      '<div class="intro-step-title">' + step.title + '</div>' +
+      '<div class="intro-step-desc">' + step.desc + '</div>';
+    // Update dots
+    for (var i = 0; i < total; i++) {
+      var dot = document.getElementById("intro-dot-" + i);
+      if (dot) dot.className = "intro-dot" + (i === introCurrentStep ? " active" : "");
+    }
+    // Update buttons
+    document.getElementById("intro-back-btn").style.display = introCurrentStep === 0 ? "none" : "block";
+    var nextBtn = document.getElementById("intro-next-btn");
+    nextBtn.textContent = introCurrentStep === total - 1 ? "Let's go! 🎉" : "Next";
+  }
+
+  function introNav(dir) {
+    var total = introSteps.length;
+    if (dir === 1 && introCurrentStep === total - 1) {
+      // Done — close and mark seen
+      document.getElementById("intro-modal").classList.remove("open");
+      var families = loadFamilies();
+      if (families[currentFamilyId]) {
+        families[currentFamilyId].hasSeenIntro = true;
+        saveFamilies(families);
+      }
+      return;
+    }
+    introCurrentStep = Math.max(0, Math.min(total - 1, introCurrentStep + dir));
+    renderIntroStep();
+  }
+
+</script>
+</body>
+</html>

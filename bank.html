@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyKid'sBank.com</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --card: #ffffff;
+      --accent: #5ec48a;
+      --accent-light: #edfaf4;
+      --text: #2c2c2c;
+      --text-muted: #777;
+      --border: #d8dee6;
+      --shadow: 0 2px 12px rgba(0,0,0,0.13);
+      --savings-accent: #3aaa6a;
+      --savings-bg: #e8f9f0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #faf9f6;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Screens ── */
+    .screen {
+      display: none; flex-direction: column; align-items: center;
+      justify-content: center; min-height: 100vh; padding: 2rem;
+      position: relative; z-index: 1;
+    }
+    .screen.active { display: flex; }
+    .screen h1 { font-size: 2rem; font-weight: 700; color: var(--accent); margin-bottom: 0.25rem; }
+    .screen h1 span { color: var(--text); font-weight: 400; }
+    .screen-subtitle { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2rem; }
+    .logo-wrap { display: flex; align-items: center; gap: 0.5rem; }
+    .logo-wrap h1 { margin: 0; }
+
+    /* ── Family Select ── */
+    .family-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem; max-width: 600px; width: 100%;
+    }
+    .family-card {
+      background: var(--card); border: 2px solid var(--border); border-radius: 16px;
+      padding: 1.5rem 1rem; text-align: center; cursor: pointer;
+      transition: all 0.2s; position: relative;
+    }
+    .family-card:hover { border-color: var(--accent); box-shadow: 0 4px 16px rgba(61,139,95,0.15); transform: translateY(-2px); }
+    .family-card-emoji { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .family-card-name { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.25rem; }
+    .family-card-members { font-size: 0.8rem; color: var(--text-muted); }
+    .family-delete-btn {
+      position: absolute; top: 8px; right: 8px; background: none; border: none;
+      color: var(--border); font-size: 0.9rem; cursor: pointer; padding: 0.2rem;
+      transition: color 0.2s; line-height: 1;
+    }
+    .family-delete-btn:hover { color: #c44; }
+    .create-family-card { border-style: dashed; color: var(--accent); }
+    .create-family-card .family-card-emoji { opacity: 0.5; }
+
+    /* ── Create Family ── */
+    .create-form {
+      max-width: 420px; width: 100%; display: flex; flex-direction: column; gap: 1rem;
+    }
+    .create-form label {
+      font-size: 0.8rem; font-weight: 600; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .create-form input, .create-form select {
+      padding: 0.7rem 1rem; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.95rem; background: var(--card); outline: none; transition: border 0.2s; width: 100%;
+    }
+    .create-form input:focus { border-color: var(--accent); }
+    .member-row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+    .member-row input { flex: 1; }
+    .member-row select { width: 100px; }
+    .member-row .emoji-input { width: 60px; text-align: center; font-size: 1.2rem; }
+    .remove-member-btn { background: none; border: none; color: #c44; font-size: 1.2rem; cursor: pointer; padding: 0.25rem; }
+    .add-member-btn {
+      background: none; border: 1px dashed var(--border); border-radius: 8px;
+      color: var(--text-muted); padding: 0.5rem; cursor: pointer; font-size: 0.9rem;
+      width: 100%; transition: all 0.2s;
+    }
+    .add-member-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .submit-family-btn {
+      background: var(--accent); color: white; border: none; border-radius: 10px;
+      padding: 0.85rem; font-size: 1rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+    }
+    .submit-family-btn:hover { opacity: 0.9; }
+
+    /* ── Profile Login ── */
+    .profile-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 1rem; max-width: 500px; width: 100%;
+    }
+    .profile-card {
+      background: var(--card); border: 2px solid var(--border); border-radius: 16px;
+      padding: 1.25rem 0.75rem; text-align: center; cursor: pointer; transition: all 0.2s;
+    }
+    .profile-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .profile-avatar {
+      width: 56px; height: 56px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; margin: 0 auto 0.5rem;
+    }
+    .profile-card-name { font-weight: 700; font-size: 0.95rem; }
+    .profile-card-role { font-size: 0.75rem; color: var(--text-muted); }
+    .av-0{background:#fde8e8;} .av-1{background:#e8f0fe;} .av-2{background:#e8fce8;}
+    .av-3{background:#fff3e0;} .av-4{background:#f3e8ff;} .av-5{background:#e0f7fa;}
+    .av-6{background:#fce4ec;} .av-7{background:#f9fbe7;}
+
+    /* ── Buttons ── */
+    .back-btn {
+      position: absolute; top: 1.25rem; left: 1.25rem; background: none; border: none;
+      color: var(--text-muted); font-size: 0.9rem; cursor: pointer; padding: 0.25rem 0.5rem;
+      border-radius: 6px; transition: all 0.2s;
+    }
+    .back-btn:hover { background: var(--border); color: var(--text); }
+    .btn-primary {
+      background: var(--accent); color: white; border: none; border-radius: 10px;
+      padding: 0.75rem 1.5rem; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      transition: opacity 0.2s; width: 100%;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-cancel {
+      background: none; border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.75rem 1.5rem; font-size: 0.95rem; color: var(--text-muted);
+      cursor: pointer; transition: all 0.2s; width: 100%;
+    }
+    .btn-cancel:hover { border-color: var(--text-muted); color: var(--text); }
+    .btn-sm {
+      padding: 0.38rem 0.85rem; font-size: 0.82rem; border-radius: 8px;
+      border: none; cursor: pointer; font-weight: 600; transition: all 0.15s;
+    }
+    .btn-deposit { background: var(--accent-light); color: var(--accent); }
+    .btn-deposit:hover { background: var(--accent); color: white; }
+    .btn-withdraw { background: #fef2e8; color: #c06c1a; }
+    .btn-withdraw:hover { background: #c06c1a; color: white; }
+
+    /* ── App Switcher Dropdown ── */
+    .app-switcher-wrap { position: relative; display: inline-flex; align-items: center; }
+    .app-switcher-arrow {
+      background: none; border: none; cursor: pointer; color: var(--text-muted);
+      font-size: 0.75rem; padding: 0.1rem 0.3rem; line-height: 1; border-radius: 4px;
+      transition: all 0.15s; margin-left: 0.1rem; display: none;
+    }
+    .app-switcher-arrow:hover { background: var(--accent-light); color: var(--accent); }
+    .app-switcher-dropdown {
+      position: absolute; top: calc(100% + 8px); left: 0;
+      background: white; border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.13); min-width: 220px;
+      z-index: 500; display: none; overflow: hidden;
+    }
+    .app-switcher-dropdown.open { display: block; }
+    .app-switcher-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.85rem 1rem; text-decoration: none; color: var(--text); transition: background 0.15s;
+    }
+    .app-switcher-item:hover { background: var(--accent-light); }
+    .app-switcher-item-icon { font-size: 1.6rem; flex-shrink: 0; }
+    .app-switcher-item-name { font-weight: 700; font-size: 0.9rem; }
+    .app-switcher-item-desc { font-size: 0.75rem; color: var(--text-muted); }
+
+    /* ── Modals ── */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      z-index: 1000; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      background: var(--card); border-radius: 20px; padding: 2rem;
+      max-width: 400px; width: 100%; box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+    }
+    .modal-card h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+    .modal-subtitle { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem; }
+    .modal-btns { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
+    .modal-error { color: #d9534f; font-size: 0.85rem; margin-top: 0.5rem; display: none; }
+    .intro-step-icon { font-size: 3.5rem; margin-bottom: 0.5rem; line-height: 1; }
+    .intro-step-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.4rem; color: var(--text); }
+    .intro-step-desc { font-size: 0.92rem; color: var(--text-muted); line-height: 1.5; }
+    .intro-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); display: inline-block; transition: background 0.2s; }
+    .intro-dot.active { background: var(--accent); }
+    .modal-row { margin-bottom: 0.75rem; }
+    .modal-row label {
+      font-size: 0.8rem; font-weight: 600; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.04em; display: block; margin-bottom: 0.35rem;
+    }
+    .modal-row input, .modal-row select {
+      width: 100%; padding: 0.65rem 0.9rem; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.95rem; outline: none;
+    }
+    .modal-row input:focus, .modal-row select:focus { border-color: var(--accent); }
+
+    /* ── App header ── */
+    .app { display: none; position: relative; z-index: 1; }
+    header {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 100;
+    }
+    .header-left { display: flex; align-items: center; gap: 1rem; }
+    .header-right { display: flex; align-items: center; gap: 0.75rem; }
+    .mini-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    }
+    .current-user { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; font-weight: 600; }
+    .logout-btn {
+      background: none; border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.35rem 0.8rem; font-size: 0.82rem; color: var(--text-muted);
+      cursor: pointer; transition: all 0.2s;
+    }
+    .logout-btn:hover { border-color: var(--text-muted); color: var(--text); }
+
+    /* ── Bank layout ── */
+    .container { max-width: 900px; margin: 0 auto; padding: 1.5rem; background: #ffffff; border-radius: 18px; box-shadow: 0 4px 24px rgba(0,0,0,0.10); }
+
+    /* ── Interest bar ── */
+    .interest-bar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 1rem 1.25rem; display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap;
+    }
+    .interest-bar-left { display: flex; align-items: center; gap: 0.75rem; }
+    .interest-label { font-size: 0.82rem; color: var(--text-muted); }
+    .interest-value { font-weight: 700; font-size: 1rem; color: var(--savings-accent); }
+    .interest-bar-right { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    /* ── Kid account cards (parent view) ── */
+    .kid-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem; margin-bottom: 1.5rem;
+    }
+    .kid-account-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.25rem; box-shadow: var(--shadow);
+    }
+    .kid-account-header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+    .kid-account-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
+    }
+    .kid-account-name { font-weight: 700; font-size: 1rem; }
+    .kid-account-total { font-size: 0.78rem; color: var(--text-muted); }
+    .balance-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.6rem 0; border-bottom: 1px solid var(--border);
+    }
+    .balance-row:last-of-type { border-bottom: none; }
+    .balance-label { font-size: 0.82rem; color: var(--text-muted); }
+    .balance-amount { font-weight: 700; font-size: 1rem; }
+    .balance-actions { display: flex; gap: 0.4rem; margin-top: 0.3rem; }
+
+    /* ── Kid self view ── */
+    .my-balances { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+    .balance-card { border-radius: 16px; padding: 1.5rem; text-align: center; }
+    .balance-card-spending { background: var(--accent-light); border: 2px solid #a8d5b8; }
+    .balance-card-savings  { background: var(--savings-bg);  border: 2px solid #a5d6a7; }
+    .balance-card-icon { font-size: 2rem; margin-bottom: 0.4rem; }
+    .balance-card-label {
+      font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.25rem;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .balance-card-amount { font-size: 2rem; font-weight: 800; }
+    .balance-card-spending .balance-card-amount { color: var(--accent); }
+    .balance-card-savings  .balance-card-amount { color: var(--savings-accent); }
+    .balance-card-note { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem; }
+
+    .move-savings-btn {
+      width: 100%; background: var(--savings-accent); color: white; border: none;
+      border-radius: 12px; padding: 0.9rem; font-size: 1rem; font-weight: 600;
+      cursor: pointer; transition: opacity 0.2s; margin-bottom: 1.5rem;
+    }
+    .move-savings-btn:hover { opacity: 0.88; }
+    .move-savings-btn:disabled { opacity: 0.4; cursor: default; }
+
+    /* ── Transactions ── */
+    .section-title {
+      font-size: 0.82rem; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.75rem;
+    }
+    .tx-list {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+    }
+    .tx-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); gap: 0.75rem;
+    }
+    .tx-row:last-child { border-bottom: none; }
+    .tx-icon { font-size: 1.2rem; flex-shrink: 0; }
+    .tx-info { flex: 1; min-width: 0; }
+    .tx-desc { font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-meta { font-size: 0.74rem; color: var(--text-muted); }
+    .tx-amount { font-weight: 700; font-size: 0.95rem; flex-shrink: 0; }
+    .tx-pos { color: var(--accent); }
+    .tx-neg { color: #c06c1a; }
+    .tx-neu { color: var(--text-muted); }
+    .tx-empty { padding: 2rem; text-align: center; color: var(--text-muted); font-size: 0.9rem; }
+
+    @media (max-width: 540px) {
+      .my-balances { grid-template-columns: 1fr; }
+      .kid-grid { grid-template-columns: 1fr; }
+      .interest-bar { flex-direction: column; align-items: flex-start; }
+      header { padding: 0.75rem 1rem; }
+      .family-grid { grid-template-columns: 1fr; }
+      .balance-card-amount { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Screen 1: Family Select ── -->
+<div class="screen active" id="screen-family-select">
+  <div class="logo-wrap">
+    <svg width="52" height="40" viewBox="0 0 66 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Back bill -->
+      <rect x="10" y="14" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2" opacity="0.4"/>
+      <!-- Middle bill -->
+      <rect x="5" y="8" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2" opacity="0.65"/>
+      <!-- Top bill -->
+      <rect x="0" y="2" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2.5"/>
+      <!-- Inner dashed border on top bill -->
+      <rect x="5" y="7" width="44" height="24" rx="2" stroke="#5ec48a" stroke-width="1.2" stroke-dasharray="3 2.5" opacity="0.7"/>
+      <!-- $ circle -->
+      <circle cx="27" cy="19" r="8" stroke="#5ec48a" stroke-width="2"/>
+      <text x="27" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#5ec48a" font-family="Georgia,serif">$</text>
+    </svg>
+    <h1>MyKid'sBank.com</h1>
+  </div>
+  <p class="screen-subtitle">Pick your family to sign in</p>
+  <div class="family-grid" id="family-grid"></div>
+</div>
+
+<!-- ── Screen 2: Create Family ── -->
+<div class="screen" id="screen-create-family">
+  <button class="back-btn" onclick="showScreen('screen-family-select')">&larr; Back</button>
+  <div class="logo-wrap">
+    <svg width="52" height="40" viewBox="0 0 66 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Back bill -->
+      <rect x="10" y="14" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2" opacity="0.4"/>
+      <!-- Middle bill -->
+      <rect x="5" y="8" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2" opacity="0.65"/>
+      <!-- Top bill -->
+      <rect x="0" y="2" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2.5"/>
+      <!-- Inner dashed border on top bill -->
+      <rect x="5" y="7" width="44" height="24" rx="2" stroke="#5ec48a" stroke-width="1.2" stroke-dasharray="3 2.5" opacity="0.7"/>
+      <!-- $ circle -->
+      <circle cx="27" cy="19" r="8" stroke="#5ec48a" stroke-width="2"/>
+      <text x="27" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#5ec48a" font-family="Georgia,serif">$</text>
+    </svg>
+    <h1>MyKid'sBank.com</h1>
+  </div>
+  <p class="screen-subtitle">Set up your family</p>
+  <div class="create-form">
+    <div>
+      <label>Family Name</label>
+      <input type="text" id="family-name-input" placeholder="e.g. The Johnsons" />
+    </div>
+    <div>
+      <label>Family Emoji</label>
+      <input type="text" id="family-emoji-input" placeholder="🏠" style="width:80px;text-align:center;font-size:1.3rem;" />
+    </div>
+    <div>
+      <label>Family Code <span style="color:var(--text-muted);font-weight:400;font-size:0.82rem;">(optional — leave blank to auto-generate)</span></label>
+      <input type="text" id="family-code-custom-input" placeholder="e.g. JONES1" maxlength="8"
+        style="text-transform:uppercase;letter-spacing:0.1em;"
+        oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" />
+    </div>
+    <div>
+      <label>Members</label>
+      <div id="member-list"></div>
+    </div>
+    <button type="button" class="add-member-btn" onclick="addMemberRow()">+ Add Member</button>
+    <button type="button" class="submit-family-btn" onclick="submitCreateFamily()">Create Family</button>
+    <p id="create-family-error" class="modal-error" style="display:none;"></p>
+  </div>
+</div>
+
+<!-- ── Screen 3: Login ── -->
+<div class="screen" id="screen-login">
+  <button class="back-btn" onclick="showScreen('screen-family-select')">&larr; All Families</button>
+  <div class="logo-wrap">
+    <svg width="52" height="40" viewBox="0 0 66 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Back bill -->
+      <rect x="10" y="14" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2" opacity="0.4"/>
+      <!-- Middle bill -->
+      <rect x="5" y="8" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2" opacity="0.65"/>
+      <!-- Top bill -->
+      <rect x="0" y="2" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2.5"/>
+      <!-- Inner dashed border on top bill -->
+      <rect x="5" y="7" width="44" height="24" rx="2" stroke="#5ec48a" stroke-width="1.2" stroke-dasharray="3 2.5" opacity="0.7"/>
+      <!-- $ circle -->
+      <circle cx="27" cy="19" r="8" stroke="#5ec48a" stroke-width="2"/>
+      <text x="27" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#5ec48a" font-family="Georgia,serif">$</text>
+    </svg>
+    <h1>MyKid'sBank.com</h1>
+  </div>
+  <p class="screen-subtitle" id="login-subtitle">Who is checking in?</p>
+  <div class="profile-grid" id="profile-grid"></div>
+</div>
+
+<!-- ── Main Bank App ── -->
+<div class="app" id="app">
+  <header>
+    <div class="header-left">
+      <div class="app-switcher-wrap">
+        <div class="logo-wrap">
+          <svg width="34" height="26" viewBox="0 0 66 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="14" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2" opacity="0.4"/>
+            <rect x="5" y="8" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2" opacity="0.65"/>
+            <rect x="0" y="2" width="54" height="34" rx="4" stroke="#5ec48a" stroke-width="2.5"/>
+            <rect x="5" y="7" width="44" height="24" rx="2" stroke="#5ec48a" stroke-width="1.2" stroke-dasharray="3 2.5" opacity="0.7"/>
+            <circle cx="27" cy="19" r="8" stroke="#5ec48a" stroke-width="2"/>
+            <text x="27" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#5ec48a" font-family="Georgia,serif">$</text>
+          </svg>
+          <h1 style="font-size:1.3rem;">MyKid'sBank.com</h1>
+          <button class="app-switcher-arrow" id="app-switcher-arrow" onclick="toggleAppSwitcher()" title="Switch app">&#9660;</button>
+        </div>
+        <div class="app-switcher-dropdown" id="app-switcher-dropdown">
+          <a href="index.html" class="app-switcher-item">
+            <div class="app-switcher-item-icon">
+              <svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="42" y="10" width="7" height="15" rx="1" stroke="#6a9fd8" stroke-width="2.5"/>
+                <polyline points="6,34 32,7 58,34" stroke="#6a9fd8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                <rect x="12" y="33" width="40" height="24" rx="2" stroke="#6a9fd8" stroke-width="2.5"/>
+                <rect x="27" y="43" width="10" height="14" rx="1.5" stroke="#6a9fd8" stroke-width="2"/>
+              </svg>
+            </div>
+            <div>
+              <div class="app-switcher-item-name">MyCleanHouse.org</div>
+              <div class="app-switcher-item-desc">Chores &amp; rewards</div>
+            </div>
+          </a>
+        </div>
+      </div>
+      <div class="current-user">
+        <div class="mini-avatar" id="user-avatar"></div>
+        <span id="user-name-display"></span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="logout-btn" onclick="logout()">Switch User</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Parent view -->
+    <div id="parent-view" style="display:none;">
+      <div class="interest-bar" id="interest-bar"></div>
+      <div class="kid-grid" id="kid-grid"></div>
+      <p class="section-title">Recent Transactions</p>
+      <div class="tx-list" id="all-tx-list"></div>
+    </div>
+    <!-- Kid view -->
+    <div id="kid-view" style="display:none;">
+      <div class="my-balances" id="my-balances"></div>
+      <button class="move-savings-btn" id="move-savings-btn" onclick="openTransferModal()">🔒 Move Money to Savings</button>
+      <p class="section-title">My Transactions</p>
+      <div class="tx-list" id="my-tx-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modals ── -->
+
+<!-- Password modal -->
+<div class="modal" id="password-modal">
+  <div class="modal-card">
+    <h3 id="pw-title">Enter Password</h3>
+    <p class="modal-subtitle" id="pw-subtitle"></p>
+    <div class="modal-row">
+      <label>Password</label>
+      <input type="password" id="pw-input" placeholder="Password" />
+    </div>
+    <div class="modal-row" id="pw-confirm-row" style="display:none;">
+      <label>Confirm Password</label>
+      <input type="password" id="pw-confirm" placeholder="Confirm" />
+    </div>
+    <p class="modal-error" id="pw-error"></p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closePwModal()">Cancel</button>
+      <button class="btn-primary" id="pw-submit-btn" onclick="submitPassword()">Log In</button>
+    </div>
+  </div>
+</div>
+
+<!-- New family code modal -->
+<div class="modal" id="new-family-code-modal">
+  <div class="modal-card" style="text-align:center;">
+    <div style="font-size:2.5rem;margin-bottom:0.5rem;">🎉</div>
+    <h3>Family Created!</h3>
+    <p class="modal-subtitle">Your family code is:</p>
+    <div id="new-family-code-display"
+      style="font-size:2rem;font-weight:800;letter-spacing:0.25em;color:var(--accent);
+             background:var(--accent-light);border-radius:10px;padding:0.75rem 1rem;margin:0.75rem 0;"></div>
+    <p class="modal-subtitle">Write this down — you'll need it every time you sign in.</p>
+    <div class="modal-btns">
+      <button class="btn-primary" onclick="document.getElementById('new-family-code-modal').classList.remove('open');offerChores();">Got it!</button>
+    </div>
+  </div>
+</div>
+
+<!-- Chores offer modal -->
+<div class="modal" id="chores-offer-modal">
+  <div class="modal-card" style="text-align:center;max-width:360px;">
+    <div style="font-size:3rem;margin-bottom:0.5rem;">🏠</div>
+    <h3>Add Chores Tracker?</h3>
+    <p class="modal-subtitle" style="margin-bottom:1.25rem;">MyCleanHouse lets kids earn stars for chores and redeem them for rewards — all connected to your family.</p>
+    <div class="modal-btns" style="flex-direction:column;gap:0.5rem;">
+      <button class="btn-primary" onclick="enableChores()">Yes, add Chores!</button>
+      <button class="btn-cancel" onclick="skipChores()">No thanks</button>
+    </div>
+  </div>
+</div>
+
+<!-- Family name entry modal -->
+<div class="modal" id="family-code-modal">
+  <div class="modal-card">
+    <h3>Enter Family Name</h3>
+    <p class="modal-subtitle">Type your family name to continue</p>
+    <div class="modal-row">
+      <input type="text" id="family-code-modal-input" placeholder="e.g. The Halls"
+        onkeydown="if(event.key==='Enter')submitFamilyCode()"
+        style="text-align:center;font-weight:700;font-size:1.1rem;" />
+    </div>
+    <div id="family-code-modal-error" class="modal-error"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="cancelFamilyCode()">Cancel</button>
+      <button class="btn-primary" onclick="submitFamilyCode()">Enter</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete family modal -->
+<div class="modal" id="delete-family-modal">
+  <div class="modal-card">
+    <h3>Delete Family?</h3>
+    <p class="modal-subtitle">Delete <strong id="delete-family-name"></strong>? This cannot be undone.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="cancelDeleteFamily()">Cancel</button>
+      <button class="btn-primary" style="background:#c44;" onclick="confirmDeleteFamily()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Deposit modal -->
+<div class="modal" id="deposit-modal">
+  <div class="modal-card">
+    <h3>💵 Add to Spending</h3>
+    <p class="modal-subtitle" id="deposit-subtitle"></p>
+    <div class="modal-row">
+      <label>Amount ($)</label>
+      <input type="number" id="deposit-amount" placeholder="0.00" min="0.01" step="0.01" />
+    </div>
+    <div class="modal-row">
+      <label>Note (optional)</label>
+      <input type="text" id="deposit-note" placeholder="e.g. Weekly allowance" maxlength="60" />
+    </div>
+    <p class="modal-error" id="deposit-error"></p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeDepositModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitDeposit()">Deposit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Withdraw modal -->
+<div class="modal" id="withdraw-modal">
+  <div class="modal-card">
+    <h3>📤 Remove from Spending</h3>
+    <p class="modal-subtitle" id="withdraw-subtitle"></p>
+    <div class="modal-row">
+      <label>Amount ($)</label>
+      <input type="number" id="withdraw-amount" placeholder="0.00" min="0.01" step="0.01" />
+    </div>
+    <div class="modal-row">
+      <label>Note (optional)</label>
+      <input type="text" id="withdraw-note" placeholder="e.g. Spent at store" maxlength="60" />
+    </div>
+    <p class="modal-error" id="withdraw-error"></p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeWithdrawModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitWithdraw()">Withdraw</button>
+    </div>
+  </div>
+</div>
+
+<!-- Transfer modal (kid: spending → savings) -->
+<div class="modal" id="transfer-modal">
+  <div class="modal-card">
+    <h3>🔒 Move to Savings</h3>
+    <p class="modal-subtitle" id="transfer-subtitle"></p>
+    <div class="modal-row">
+      <label>Amount ($)</label>
+      <input type="number" id="transfer-amount" placeholder="0.00" min="0.01" step="0.01" />
+    </div>
+    <p style="font-size:0.8rem;color:var(--text-muted);margin-top:0.25rem;">Once moved, savings are locked and earn interest.</p>
+    <p class="modal-error" id="transfer-error"></p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeTransferModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitTransfer()">Lock in Savings</button>
+    </div>
+  </div>
+</div>
+
+<!-- Interest settings modal -->
+<div class="modal" id="interest-modal">
+  <div class="modal-card">
+    <h3>💰 Interest Settings</h3>
+    <p class="modal-subtitle">How much does savings grow?</p>
+    <div class="modal-row">
+      <label>Interest Rate (%)</label>
+      <input type="number" id="interest-rate-input" placeholder="5" min="0" max="100" step="0.1" />
+    </div>
+    <div class="modal-row">
+      <label>Period</label>
+      <select id="interest-period-input">
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+      </select>
+    </div>
+    <p class="modal-error" id="interest-error"></p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeInterestModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitInterest()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Welcome / Instruction Manual Modal -->
+<div class="modal" id="intro-modal">
+  <div class="modal-card" style="max-width:380px;text-align:center;">
+    <div id="intro-steps"></div>
+    <div style="display:flex;justify-content:center;gap:6px;margin:1rem 0 0.5rem;">
+      <span class="intro-dot" id="intro-dot-0"></span>
+      <span class="intro-dot" id="intro-dot-1"></span>
+      <span class="intro-dot" id="intro-dot-2"></span>
+      <span class="intro-dot" id="intro-dot-3"></span>
+    </div>
+    <div style="display:flex;gap:0.5rem;margin-top:0.75rem;">
+      <button id="intro-back-btn" class="btn-cancel" style="flex:1;" onclick="introNav(-1)">Back</button>
+      <button id="intro-next-btn" class="btn-primary" style="flex:1;" onclick="introNav(1)">Next</button>
+    </div>
+  </div>
+</div>
+
+<img src="bank-bg.png" id="bank-bg-img" alt=""
+  style="position:fixed;bottom:0;left:0;width:100%;max-width:800px;pointer-events:none;z-index:0;display:block;opacity:0.5;" />
+
+<script>
+  // ══════════════════════════════════
+  // DATA LAYER
+  // ══════════════════════════════════
+
+  var _cache = { families: {}, passwords: {} };
+  var _useServer = false;
+
+  function initDataLayer(callback) {
+    fetch("/api/data").then(function(r) { return r.json(); }).then(function(data) {
+      _cache = data; _useServer = true; callback();
+    }).catch(function() {
+      _cache.families = JSON.parse(localStorage.getItem("mch_families") || "{}");
+      _cache.passwords = JSON.parse(localStorage.getItem("mch_passwords") || "{}");
+      _useServer = false; callback();
+    });
+  }
+
+  function _syncToStorage() {
+    if (_useServer) {
+      fetch("/api/data", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(_cache) })
+        .catch(function(e) { console.error("Sync failed:", e.message); });
+    } else {
+      localStorage.setItem("mch_families", JSON.stringify(_cache.families));
+      localStorage.setItem("mch_passwords", JSON.stringify(_cache.passwords));
+    }
+  }
+
+  function loadFamilies() { return _cache.families; }
+  function saveFamilies(f) { _cache.families = f; _syncToStorage(); }
+  function loadPasswords() { return _cache.passwords; }
+  function savePasswords(p) { _cache.passwords = p; _syncToStorage(); }
+
+  // ══════════════════════════════════
+  // STATE
+  // ══════════════════════════════════
+
+  var currentFamilyId = null;
+  var currentUser = null;
+  var familyData = null;
+  var parentPasswords = {};
+  var pendingLoginName = null;
+  var pendingFamilyCodeFid = null;
+  var deletingFamilyId = null;
+  var depositKidName = null;
+  var withdrawKidName = null;
+
+  function esc(s) {
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function fmt(n) { return "$" + Number(n || 0).toFixed(2); }
+
+  function fmtDate(iso) {
+    return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+
+  function saveCurrent() {
+    if (!currentFamilyId || !familyData) return;
+    var fams = loadFamilies();
+    fams[currentFamilyId] = familyData;
+    saveFamilies(fams);
+  }
+
+  // ══════════════════════════════════
+  // SCREEN MANAGEMENT
+  // ══════════════════════════════════
+
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(function(s) { s.classList.remove("active"); });
+    document.getElementById("app").style.display = "none";
+    document.getElementById(id).classList.add("active");
+    if (id === "screen-family-select") renderFamilySelect();
+    if (id === "screen-create-family") initCreateFamily();
+  }
+
+  // ══════════════════════════════════
+  // FAMILY SELECT
+  // ══════════════════════════════════
+
+  function renderFamilySelect() {
+    var grid = document.getElementById("family-grid");
+    var fams = loadFamilies();
+    var html = Object.keys(fams).map(function(fid) {
+      var f = fams[fid];
+      var mt = f.members.map(function(m) { return m.avatar + " " + m.name; }).join(", ");
+      return '<div class="family-card" onclick="promptFamilyCode(\'' + fid + '\')">' +
+        '<button class="family-delete-btn" onclick="event.stopPropagation();deleteFamily(\'' + fid + '\')">&#x2715;</button>' +
+        '<div class="family-card-emoji">' + (f.emoji || "🏠") + '</div>' +
+        '<div class="family-card-name">' + esc(f.name) + '</div>' +
+        '<div class="family-card-members">' + esc(mt) + '</div>' +
+      '</div>';
+    }).join("");
+    html += '<div class="family-card create-family-card" onclick="showScreen(\'screen-create-family\')">' +
+      '<div class="family-card-emoji">+</div>' +
+      '<div class="family-card-name">Create New Family</div>' +
+      '<div class="family-card-members">Sign up your household</div>' +
+    '</div>';
+    grid.innerHTML = html;
+  }
+
+  function promptFamilyCode(fid) {
+    var f = loadFamilies()[fid];
+    if (!f) return;
+    if (!f.familyCode) { selectFamily(fid); return; }
+    pendingFamilyCodeFid = fid;
+    document.getElementById("family-code-modal-input").value = "";
+    document.getElementById("family-code-modal-error").style.display = "none";
+    document.getElementById("family-code-modal").classList.add("open");
+    setTimeout(function() { document.getElementById("family-code-modal-input").focus(); }, 100);
+  }
+
+  function submitFamilyCode() {
+    var inp = document.getElementById("family-code-modal-input");
+    var err = document.getElementById("family-code-modal-error");
+    var f = loadFamilies()[pendingFamilyCodeFid];
+    if (!f) return;
+    if (inp.value.trim().toLowerCase() !== (f.name || "").toLowerCase()) {
+      err.textContent = "That doesn't match — try the family name."; err.style.display = "block"; inp.select(); return;
+    }
+    document.getElementById("family-code-modal").classList.remove("open");
+    selectFamily(pendingFamilyCodeFid);
+    pendingFamilyCodeFid = null;
+  }
+
+  function cancelFamilyCode() {
+    document.getElementById("family-code-modal").classList.remove("open");
+    pendingFamilyCodeFid = null;
+  }
+
+  function deleteFamily(fid) {
+    var fams = loadFamilies();
+    if (!fams[fid]) return;
+    deletingFamilyId = fid;
+    document.getElementById("delete-family-name").textContent = fams[fid].name;
+    document.getElementById("delete-family-modal").classList.add("open");
+  }
+
+  function confirmDeleteFamily() {
+    if (!deletingFamilyId) return;
+    var fams = loadFamilies();
+    delete fams[deletingFamilyId];
+    saveFamilies(fams);
+    deletingFamilyId = null;
+    document.getElementById("delete-family-modal").classList.remove("open");
+    renderFamilySelect();
+  }
+
+  function cancelDeleteFamily() {
+    deletingFamilyId = null;
+    document.getElementById("delete-family-modal").classList.remove("open");
+  }
+
+  function selectFamily(fid) {
+    var fams = loadFamilies();
+    if (!fams[fid]) return;
+    currentFamilyId = fid;
+    familyData = fams[fid];
+    showLoginScreen();
+  }
+
+  // ══════════════════════════════════
+  // CREATE FAMILY
+  // ══════════════════════════════════
+
+  function initCreateFamily() {
+    document.getElementById("family-name-input").value = "";
+    document.getElementById("family-emoji-input").value = "🏠";
+    document.getElementById("create-family-error").style.display = "none";
+    document.getElementById("family-code-custom-input").value = "";
+    document.getElementById("member-list").innerHTML = "";
+    addMemberRow("Parent 1","parent","🐼");
+    addMemberRow("Parent 2","parent","🐴");
+    addMemberRow("Kid 1","kid","🐬");
+    addMemberRow("Kid 2","kid","🐹");
+  }
+
+  function addMemberRow(name, role, emoji) {
+    var row = document.createElement("div");
+    row.className = "member-row";
+    row.innerHTML =
+      '<input class="emoji-input" type="text" value="' + (emoji || "😀") + '" />' +
+      '<input type="text" placeholder="Name" value="' + (name || "") + '" />' +
+      '<select><option value="parent"' + (role==="parent"?" selected":"") + '>Parent</option>' +
+      '<option value="kid"' + (role==="kid"?" selected":"") + '>Kid</option></select>' +
+      '<button type="button" class="remove-member-btn" onclick="this.parentElement.remove()">&#x2715;</button>';
+    document.getElementById("member-list").appendChild(row);
+  }
+
+  function submitCreateFamily() {
+    var errEl = document.getElementById("create-family-error");
+    errEl.style.display = "none";
+    var fname = document.getElementById("family-name-input").value.trim();
+    var femoji = document.getElementById("family-emoji-input").value.trim() || "🏠";
+    if (!fname) { errEl.textContent = "Please enter a family name."; errEl.style.display = "block"; return; }
+
+    var rows = document.querySelectorAll("#member-list .member-row");
+    var members = [];
+    for (var i = 0; i < rows.length; i++) {
+      var inputs = rows[i].querySelectorAll("input");
+      var sel = rows[i].querySelector("select");
+      var mName = inputs[1].value.trim();
+      if (!mName) continue;
+      members.push({ name: mName, role: sel.value, avatar: inputs[0].value.trim() || "😀", colorIdx: i % 8 });
+    }
+    if (members.length < 2) { errEl.textContent = "Add at least 2 members."; errEl.style.display = "block"; return; }
+    if (!members.some(function(m){return m.role==="parent";}) || !members.some(function(m){return m.role==="kid";})) {
+      errEl.textContent = "Need at least one parent and one kid."; errEl.style.display = "block"; return;
+    }
+
+    // Validate custom code if provided
+    var customCode = (document.getElementById("family-code-custom-input").value || "").trim().toUpperCase();
+    if (customCode && (customCode.length < 3 || customCode.length > 8)) {
+      errEl.textContent = "Family code must be 3–8 letters or numbers.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    var fid = "fam_" + Date.now() + "_" + Math.random().toString(36).substr(2,5);
+    var fams = loadFamilies();
+    var existing = Object.values(fams).map(function(f){return (f.familyCode||"").toUpperCase();});
+
+    if (customCode && existing.indexOf(customCode) >= 0) {
+      errEl.textContent = "That code is already taken — try a different one.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    var code = customCode || (function(){
+      var c; do { c = generateCode(); } while (existing.indexOf(c) >= 0); return c;
+    }());
+
+    var bankAccounts = {};
+    members.forEach(function(m) {
+      if (m.role === "kid") bankAccounts[m.name] = { spending: 0, savings: 0, transactions: [], nextTxId: 1 };
+    });
+
+    var newFam = {
+      name: fname, emoji: femoji, members: members, familyCode: code,
+      apps: ["bank"],
+      chores: [], rewards: [
+        {id:1,name:"Extra screen time (30 min)",icon:"📱",cost:3},
+        {id:2,name:"Pick whats for dinner",icon:"🍕",cost:5},
+        {id:3,name:"Stay up 30 min late",icon:"🌙",cost:4},
+        {id:4,name:"Movie night pick",icon:"🎬",cost:6},
+        {id:5,name:"Skip one chore",icon:"🎉",cost:8}
+      ],
+      spent:{}, deductions:[], redemptions:[],
+      friends:[], friendRequests:{sent:[],received:[]}, friendSuggestions:[],
+      nextChoreId:1, nextRewardId:6,
+      bank: { interestRate: 5, interestPeriod: "weekly", accounts: bankAccounts }
+    };
+
+    fams[fid] = newFam;
+    saveFamilies(fams);
+    currentFamilyId = fid;
+    familyData = newFam;
+    document.getElementById("new-family-code-display").textContent = code;
+    document.getElementById("new-family-code-modal").classList.add("open");
+  }
+
+  function generateCode() {
+    var c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
+    for (var i = 0; i < 6; i++) s += c[Math.floor(Math.random()*c.length)];
+    return s;
+  }
+
+  // ══════════════════════════════════
+  // LOGIN
+  // ══════════════════════════════════
+
+  function showLoginScreen() {
+    showScreen("screen-login");
+    document.getElementById("login-subtitle").textContent = familyData.name + " — Who is checking in?";
+    var grid = document.getElementById("profile-grid");
+    grid.innerHTML = familyData.members.map(function(m) {
+      return '<div class="profile-card" onclick="login(\'' + esc(m.name).replace(/'/g,"\\'") + '\')">' +
+        '<div class="profile-avatar av-' + m.colorIdx + '">' + m.avatar + '</div>' +
+        '<div class="profile-card-name">' + esc(m.name) + '</div>' +
+        '<div class="profile-card-role">' + (m.role==="parent"?"Parent":"Kid") + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function getMember(name) {
+    return familyData.members.find(function(m) { return m.name === name; });
+  }
+
+  function isParent() {
+    var m = getMember(currentUser);
+    return m && m.role === "parent";
+  }
+
+  function login(name) {
+    var member = getMember(name);
+    if (!member) return;
+    if (member.role === "parent") {
+      pendingLoginName = name;
+      var pwKey = currentFamilyId + ":" + name;
+      document.getElementById("pw-input").value = "";
+      document.getElementById("pw-confirm").value = "";
+      document.getElementById("pw-error").style.display = "none";
+      if (!parentPasswords[pwKey]) {
+        document.getElementById("pw-title").textContent = "Create Password";
+        document.getElementById("pw-subtitle").textContent = "Set a password for " + name + ".";
+        document.getElementById("pw-confirm-row").style.display = "flex";
+        document.getElementById("pw-submit-btn").textContent = "Create";
+      } else {
+        document.getElementById("pw-title").textContent = "Enter Password";
+        document.getElementById("pw-subtitle").textContent = "Welcome back, " + name + "!";
+        document.getElementById("pw-confirm-row").style.display = "none";
+        document.getElementById("pw-submit-btn").textContent = "Log In";
+      }
+      document.getElementById("password-modal").classList.add("open");
+      setTimeout(function() { document.getElementById("pw-input").focus(); }, 100);
+      return;
+    }
+    completeLogin(name);
+  }
+
+  function completeLogin(name) {
+    currentUser = name;
+    sessionStorage.setItem("mch_familyId", currentFamilyId);
+    sessionStorage.setItem("mch_user", name);
+    var member = getMember(name);
+
+    ensureBankData();
+
+    document.querySelectorAll(".screen").forEach(function(s) { s.classList.remove("active"); });
+    document.getElementById("app").style.display = "block";
+
+    var arrow = document.getElementById("app-switcher-arrow");
+    arrow.style.display = (familyData.apps && familyData.apps.indexOf("chores") !== -1) ? "inline-flex" : "none";
+
+    document.getElementById("user-avatar").textContent = member.avatar;
+    document.getElementById("user-avatar").className = "mini-avatar av-" + member.colorIdx;
+    document.getElementById("user-name-display").textContent = name;
+
+    renderBankApp();
+    // Show welcome guide on first login
+    setTimeout(showIntroIfNew, 400);
+  }
+
+  function submitPassword() {
+    var name = pendingLoginName;
+    var pwKey = currentFamilyId + ":" + name;
+    var pwInput = document.getElementById("pw-input");
+    var pwConfirm = document.getElementById("pw-confirm");
+    var pwError = document.getElementById("pw-error");
+    if (!parentPasswords[pwKey]) {
+      if (!pwInput.value) { pwError.textContent = "Please enter a password."; pwError.style.display = "block"; return; }
+      if (pwInput.value !== pwConfirm.value) { pwError.textContent = "Passwords do not match."; pwError.style.display = "block"; return; }
+      parentPasswords[pwKey] = pwInput.value;
+      savePasswords(parentPasswords);
+    } else {
+      if (pwInput.value !== parentPasswords[pwKey]) { pwError.textContent = "Incorrect password."; pwError.style.display = "block"; return; }
+    }
+    closePwModal();
+    completeLogin(name);
+  }
+
+  function closePwModal() {
+    document.getElementById("password-modal").classList.remove("open");
+    pendingLoginName = null;
+  }
+
+  function logout() {
+    saveCurrent();
+    currentUser = null;
+    sessionStorage.removeItem("mch_familyId");
+    sessionStorage.removeItem("mch_user");
+    document.getElementById("app").style.display = "none";
+    document.getElementById("app-switcher-arrow").style.display = "none";
+    document.getElementById("app-switcher-dropdown").classList.remove("open");
+    showLoginScreen();
+  }
+
+  document.getElementById("pw-input").addEventListener("keydown", function(e) { if (e.key==="Enter") submitPassword(); });
+  document.getElementById("pw-confirm").addEventListener("keydown", function(e) { if (e.key==="Enter") submitPassword(); });
+
+  // ══════════════════════════════════
+  // APP SWITCHER DROPDOWN
+  // ══════════════════════════════════
+
+  function toggleAppSwitcher() {
+    document.getElementById("app-switcher-dropdown").classList.toggle("open");
+  }
+
+  document.addEventListener("click", function(e) {
+    var arrow = document.getElementById("app-switcher-arrow");
+    var dd = document.getElementById("app-switcher-dropdown");
+    if (arrow && !arrow.contains(e.target) && dd && !dd.contains(e.target)) {
+      dd.classList.remove("open");
+    }
+  });
+
+  // ══════════════════════════════════
+  // CHORES OFFER
+  // ══════════════════════════════════
+
+  function offerChores() {
+    if (familyData.apps && familyData.apps.indexOf("chores") !== -1) { showLoginScreen(); return; }
+    document.getElementById("chores-offer-modal").classList.add("open");
+  }
+
+  function enableChores() {
+    document.getElementById("chores-offer-modal").classList.remove("open");
+    if (familyData.apps.indexOf("chores") === -1) familyData.apps.push("chores");
+    saveCurrent();
+    showLoginScreen();
+  }
+
+  function skipChores() {
+    document.getElementById("chores-offer-modal").classList.remove("open");
+    saveCurrent();
+    showLoginScreen();
+  }
+
+  // ══════════════════════════════════
+  // BANK DATA
+  // ══════════════════════════════════
+
+  function ensureBankData() {
+    if (!familyData.bank) familyData.bank = { interestRate: 5, interestPeriod: "weekly", accounts: {} };
+    familyData.members.forEach(function(m) {
+      if (m.role === "kid" && !familyData.bank.accounts[m.name]) {
+        familyData.bank.accounts[m.name] = { spending: 0, savings: 0, transactions: [], nextTxId: 1 };
+      }
+    });
+    if (!familyData.apps) familyData.apps = [];
+    if (familyData.apps.indexOf("bank") === -1) familyData.apps.push("bank");
+    saveCurrent();
+  }
+
+  function getKids() { return familyData.members.filter(function(m) { return m.role === "kid"; }); }
+
+  function getAccount(kidName) {
+    return familyData.bank.accounts[kidName] || { spending: 0, savings: 0, transactions: [], nextTxId: 1 };
+  }
+
+  function addTx(kidName, type, amount, note, by) {
+    var acc = familyData.bank.accounts[kidName];
+    if (!acc) return;
+    acc.transactions.unshift({ id: acc.nextTxId++, date: new Date().toISOString(), type: type, amount: amount, note: note || "", by: by || currentUser });
+    if (acc.transactions.length > 100) acc.transactions.length = 100;
+  }
+
+  // ══════════════════════════════════
+  // RENDER
+  // ══════════════════════════════════
+
+  function renderBankApp() {
+    var pv = document.getElementById("parent-view");
+    var kv = document.getElementById("kid-view");
+    if (isParent()) { pv.style.display = "block"; kv.style.display = "none"; renderParentView(); }
+    else            { pv.style.display = "none";  kv.style.display = "block"; renderKidView(); }
+  }
+
+  function renderParentView() {
+    var bank = familyData.bank;
+    var kids = getKids();
+
+    document.getElementById("interest-bar").innerHTML =
+      '<div class="interest-bar-left">' +
+        '<span style="font-size:1.4rem;">💰</span>' +
+        '<div><div class="interest-label">Interest Rate</div>' +
+        '<div class="interest-value">' + bank.interestRate + '% per ' + bank.interestPeriod.replace("ly","") + '</div></div>' +
+      '</div>' +
+      '<div class="interest-bar-right">' +
+        '<button class="btn-sm btn-deposit" style="background:#f3f3f3;color:var(--text-muted);" onclick="openInterestModal()">⚙ Settings</button>' +
+        '<button class="btn-sm btn-deposit" onclick="applyInterest()">Apply Interest Now</button>' +
+      '</div>';
+
+    document.getElementById("kid-grid").innerHTML = kids.length === 0
+      ? '<p style="color:var(--text-muted);padding:1rem;">No kids in this family.</p>'
+      : kids.map(function(kid) {
+          var acc = getAccount(kid.name);
+          var total = (acc.spending + acc.savings).toFixed(2);
+          return '<div class="kid-account-card">' +
+            '<div class="kid-account-header">' +
+              '<div class="kid-account-avatar av-' + kid.colorIdx + '">' + kid.avatar + '</div>' +
+              '<div><div class="kid-account-name">' + esc(kid.name) + '</div>' +
+              '<div class="kid-account-total">Total: $' + total + '</div></div>' +
+            '</div>' +
+            '<div class="balance-row">' +
+              '<div><div class="balance-label">💵 Spending</div>' +
+              '<div class="balance-actions">' +
+                '<button class="btn-sm btn-deposit" onclick="openDepositModal(\'' + esc(kid.name) + '\')">+ Add</button>' +
+                '<button class="btn-sm btn-withdraw" onclick="openWithdrawModal(\'' + esc(kid.name) + '\')">− Remove</button>' +
+              '</div></div>' +
+              '<div class="balance-amount" style="color:var(--accent);">' + fmt(acc.spending) + '</div>' +
+            '</div>' +
+            '<div class="balance-row">' +
+              '<div class="balance-label">🔒 Savings</div>' +
+              '<div class="balance-amount" style="color:var(--savings-accent);">' + fmt(acc.savings) + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+    var allTx = [];
+    kids.forEach(function(kid) {
+      getAccount(kid.name).transactions.forEach(function(tx) { allTx.push({ kid: kid.name, tx: tx }); });
+    });
+    allTx.sort(function(a,b) { return new Date(b.tx.date) - new Date(a.tx.date); });
+
+    var txList = document.getElementById("all-tx-list");
+    txList.innerHTML = allTx.length === 0
+      ? '<div class="tx-empty">No transactions yet.</div>'
+      : allTx.slice(0,30).map(function(item) { return txRow(item.tx, item.kid); }).join("");
+  }
+
+  function renderKidView() {
+    var acc = getAccount(currentUser);
+    var bank = familyData.bank;
+
+    document.getElementById("my-balances").innerHTML =
+      '<div class="balance-card balance-card-spending">' +
+        '<div class="balance-card-icon">💵</div>' +
+        '<div class="balance-card-label">Spending</div>' +
+        '<div class="balance-card-amount">' + fmt(acc.spending) + '</div>' +
+        '<div class="balance-card-note">Free to spend</div>' +
+      '</div>' +
+      '<div class="balance-card balance-card-savings">' +
+        '<div class="balance-card-icon">🔒</div>' +
+        '<div class="balance-card-label">Savings</div>' +
+        '<div class="balance-card-amount">' + fmt(acc.savings) + '</div>' +
+        '<div class="balance-card-note">Earns ' + bank.interestRate + '% / ' + bank.interestPeriod.replace("ly","") + '</div>' +
+      '</div>';
+
+    var btn = document.getElementById("move-savings-btn");
+    btn.disabled = acc.spending <= 0;
+
+    var txList = document.getElementById("my-tx-list");
+    txList.innerHTML = acc.transactions.length === 0
+      ? '<div class="tx-empty">No transactions yet.</div>'
+      : acc.transactions.slice(0,30).map(function(tx) { return txRow(tx, null); }).join("");
+  }
+
+  function txRow(tx, kidName) {
+    var icon, desc, amt, cls;
+    if (tx.type === "deposit")   { icon="💵"; desc="Deposit"+(tx.note?" — "+esc(tx.note):"");   amt="+"+fmt(tx.amount); cls="tx-pos"; }
+    else if (tx.type==="withdraw") { icon="📤"; desc="Withdrawal"+(tx.note?" — "+esc(tx.note):""); amt="−"+fmt(tx.amount); cls="tx-neg"; }
+    else if (tx.type==="transfer") { icon="🔒"; desc="Moved to savings";                           amt=fmt(tx.amount);    cls="tx-neu"; }
+    else if (tx.type==="interest") { icon="💰"; desc="Interest earned";                            amt="+"+fmt(tx.amount); cls="tx-pos"; }
+    else { icon="•"; desc=esc(tx.note||tx.type); amt=fmt(tx.amount); cls="tx-neu"; }
+    var meta = fmtDate(tx.date) + (kidName ? " · " + esc(kidName) : "") + (tx.by ? " · " + esc(tx.by) : "");
+    return '<div class="tx-row">' +
+      '<div class="tx-icon">' + icon + '</div>' +
+      '<div class="tx-info"><div class="tx-desc">' + desc + '</div><div class="tx-meta">' + meta + '</div></div>' +
+      '<div class="tx-amount ' + cls + '">' + amt + '</div>' +
+    '</div>';
+  }
+
+  // ══════════════════════════════════
+  // DEPOSIT
+  // ══════════════════════════════════
+
+  function openDepositModal(kidName) {
+    depositKidName = kidName;
+    document.getElementById("deposit-subtitle").textContent = kidName + " — Spending: " + fmt(getAccount(kidName).spending);
+    document.getElementById("deposit-amount").value = "";
+    document.getElementById("deposit-note").value = "";
+    document.getElementById("deposit-error").style.display = "none";
+    document.getElementById("deposit-modal").classList.add("open");
+    setTimeout(function() { document.getElementById("deposit-amount").focus(); }, 100);
+  }
+
+  function closeDepositModal() { document.getElementById("deposit-modal").classList.remove("open"); depositKidName = null; }
+
+  function submitDeposit() {
+    var amount = parseFloat(document.getElementById("deposit-amount").value);
+    var note = document.getElementById("deposit-note").value.trim();
+    var err = document.getElementById("deposit-error");
+    if (!amount || amount <= 0) { err.textContent = "Enter a valid amount."; err.style.display = "block"; return; }
+    familyData.bank.accounts[depositKidName].spending = +(getAccount(depositKidName).spending + amount).toFixed(2);
+    addTx(depositKidName, "deposit", amount, note, currentUser);
+    saveCurrent();
+    closeDepositModal();
+    renderParentView();
+  }
+
+  // ══════════════════════════════════
+  // WITHDRAW
+  // ══════════════════════════════════
+
+  function openWithdrawModal(kidName) {
+    withdrawKidName = kidName;
+    document.getElementById("withdraw-subtitle").textContent = kidName + " — Spending: " + fmt(getAccount(kidName).spending);
+    document.getElementById("withdraw-amount").value = "";
+    document.getElementById("withdraw-note").value = "";
+    document.getElementById("withdraw-error").style.display = "none";
+    document.getElementById("withdraw-modal").classList.add("open");
+    setTimeout(function() { document.getElementById("withdraw-amount").focus(); }, 100);
+  }
+
+  function closeWithdrawModal() { document.getElementById("withdraw-modal").classList.remove("open"); withdrawKidName = null; }
+
+  function submitWithdraw() {
+    var amount = parseFloat(document.getElementById("withdraw-amount").value);
+    var note = document.getElementById("withdraw-note").value.trim();
+    var err = document.getElementById("withdraw-error");
+    var acc = getAccount(withdrawKidName);
+    if (!amount || amount <= 0) { err.textContent = "Enter a valid amount."; err.style.display = "block"; return; }
+    if (amount > acc.spending) { err.textContent = "Not enough in spending (" + fmt(acc.spending) + ")."; err.style.display = "block"; return; }
+    familyData.bank.accounts[withdrawKidName].spending = +(acc.spending - amount).toFixed(2);
+    addTx(withdrawKidName, "withdraw", amount, note, currentUser);
+    saveCurrent();
+    closeWithdrawModal();
+    renderParentView();
+  }
+
+  // ══════════════════════════════════
+  // TRANSFER (kid: spending → savings)
+  // ══════════════════════════════════
+
+  function openTransferModal() {
+    var acc = getAccount(currentUser);
+    if (acc.spending <= 0) return;
+    document.getElementById("transfer-subtitle").textContent =
+      "Spending: " + fmt(acc.spending) + "  ·  Savings: " + fmt(acc.savings);
+    document.getElementById("transfer-amount").value = "";
+    document.getElementById("transfer-error").style.display = "none";
+    document.getElementById("transfer-modal").classList.add("open");
+    setTimeout(function() { document.getElementById("transfer-amount").focus(); }, 100);
+  }
+
+  function closeTransferModal() { document.getElementById("transfer-modal").classList.remove("open"); }
+
+  function submitTransfer() {
+    var amount = parseFloat(document.getElementById("transfer-amount").value);
+    var err = document.getElementById("transfer-error");
+    var acc = getAccount(currentUser);
+    if (!amount || amount <= 0) { err.textContent = "Enter a valid amount."; err.style.display = "block"; return; }
+    if (amount > acc.spending) { err.textContent = "Not enough in spending (" + fmt(acc.spending) + ")."; err.style.display = "block"; return; }
+    familyData.bank.accounts[currentUser].spending = +(acc.spending - amount).toFixed(2);
+    familyData.bank.accounts[currentUser].savings  = +(acc.savings  + amount).toFixed(2);
+    addTx(currentUser, "transfer", amount, "", currentUser);
+    saveCurrent();
+    closeTransferModal();
+    renderKidView();
+  }
+
+  // ══════════════════════════════════
+  // INTEREST
+  // ══════════════════════════════════
+
+  function openInterestModal() {
+    document.getElementById("interest-rate-input").value = familyData.bank.interestRate;
+    document.getElementById("interest-period-input").value = familyData.bank.interestPeriod;
+    document.getElementById("interest-error").style.display = "none";
+    document.getElementById("interest-modal").classList.add("open");
+  }
+
+  function closeInterestModal() { document.getElementById("interest-modal").classList.remove("open"); }
+
+  function submitInterest() {
+    var rate = parseFloat(document.getElementById("interest-rate-input").value);
+    var period = document.getElementById("interest-period-input").value;
+    var err = document.getElementById("interest-error");
+    if (isNaN(rate) || rate < 0 || rate > 100) { err.textContent = "Rate must be 0–100."; err.style.display = "block"; return; }
+    familyData.bank.interestRate = rate;
+    familyData.bank.interestPeriod = period;
+    saveCurrent();
+    closeInterestModal();
+    renderParentView();
+  }
+
+  function applyInterest() {
+    var rate = familyData.bank.interestRate / 100;
+    var applied = false;
+    getKids().forEach(function(kid) {
+      var acc = familyData.bank.accounts[kid.name];
+      if (acc && acc.savings > 0) {
+        var earned = +(acc.savings * rate).toFixed(2);
+        if (earned > 0) {
+          acc.savings = +(acc.savings + earned).toFixed(2);
+          addTx(kid.name, "interest", earned, "", "System");
+          applied = true;
+        }
+      }
+    });
+    if (!applied) { alert("No kids have savings yet — nothing to apply interest to."); return; }
+    saveCurrent();
+    renderParentView();
+  }
+
+  // ══════════════════════════════════
+  // STARTUP
+  // ══════════════════════════════════
+
+  initDataLayer(function() {
+    parentPasswords = loadPasswords();
+    var savedId   = sessionStorage.getItem("mch_familyId");
+    var savedUser = sessionStorage.getItem("mch_user");
+    var fams = loadFamilies();
+    if (savedId && savedUser && fams[savedId] && fams[savedId].members.find(function(m){return m.name===savedUser;})) {
+      currentFamilyId = savedId;
+      familyData = fams[savedId];
+      completeLogin(savedUser);
+    } else {
+      showScreen("screen-family-select");
+    }
+  });
+
+  // ══════════════════════════════════
+  // WELCOME / INSTRUCTION MANUAL
+  // ══════════════════════════════════
+
+  var introCurrentStep = 0;
+
+  var introSteps = [
+    {
+      icon: "💰",
+      title: "Welcome to MyKid'sBank.com!",
+      desc: "Your family's real kid bank! Kids have two accounts — money they can spend freely and money they lock away in savings that earns interest."
+    },
+    {
+      icon: "💵",
+      title: "Spending & Savings",
+      desc: "Parents deposit money into a kid's <b>Spending</b> account. Kids can move some into <b>Savings</b> whenever they want — but it's locked in once it's there!"
+    },
+    {
+      icon: "📈",
+      title: "Earn Interest",
+      desc: "Savings earns interest! Parents set the rate and how often it's paid. The longer kids save, the more they earn — just like a real bank."
+    },
+    {
+      icon: "👨‍👩‍👧",
+      title: "Parents Are in Charge",
+      desc: "Only parents can deposit or withdraw money. Head to the <b>Parent View</b> by tapping <b>Switch User</b> to manage each kid's account and set interest rates."
+    }
+  ];
+
+  function showIntroIfNew() {
+    var fam = loadFamilies()[currentFamilyId];
+    if (!fam || fam.hasSeenBankIntro) return;
+    introCurrentStep = 0;
+    renderIntroStep();
+    document.getElementById("intro-modal").classList.add("open");
+  }
+
+  function renderIntroStep() {
+    var step = introSteps[introCurrentStep];
+    var total = introSteps.length;
+    document.getElementById("intro-steps").innerHTML =
+      '<div class="intro-step-icon">' + step.icon + '</div>' +
+      '<div class="intro-step-title">' + step.title + '</div>' +
+      '<div class="intro-step-desc">' + step.desc + '</div>';
+    for (var i = 0; i < total; i++) {
+      var dot = document.getElementById("intro-dot-" + i);
+      if (dot) dot.className = "intro-dot" + (i === introCurrentStep ? " active" : "");
+    }
+    document.getElementById("intro-back-btn").style.display = introCurrentStep === 0 ? "none" : "block";
+    document.getElementById("intro-next-btn").textContent = introCurrentStep === total - 1 ? "Let's go! 🎉" : "Next";
+  }
+
+  function introNav(dir) {
+    var total = introSteps.length;
+    if (dir === 1 && introCurrentStep === total - 1) {
+      document.getElementById("intro-modal").classList.remove("open");
+      var families = loadFamilies();
+      if (families[currentFamilyId]) {
+        families[currentFamilyId].hasSeenBankIntro = true;
+        saveFamilies(families);
+      }
+      return;
+    }
+    introCurrentStep = Math.max(0, Math.min(total - 1, introCurrentStep + dir));
+    renderIntroStep();
+  }
+
+</script>
+</body>
+</html>

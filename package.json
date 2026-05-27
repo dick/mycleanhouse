@@ -1,0 +1,13 @@
+{
+  "name": "mycleanhouse",
+  "version": "1.0.0",
+  "description": "MyCleanHouse.org & MyKidsBank.com family apps",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --experimental-sqlite server.js",
+    "migrate": "node --experimental-sqlite migrate.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

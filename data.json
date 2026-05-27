@@ -1,0 +1,577 @@
+{
+  "families": {
+    "fam_1777159875144_izn8t": {
+      "name": "The Halls",
+      "emoji": "🏠",
+      "members": [
+        {
+          "name": "Parent 1",
+          "role": "parent",
+          "avatar": "🐼",
+          "colorIdx": 0
+        },
+        {
+          "name": "Parent 2",
+          "role": "parent",
+          "avatar": "🐴",
+          "colorIdx": 1
+        },
+        {
+          "name": "Kid 1",
+          "role": "kid",
+          "avatar": "🐬",
+          "colorIdx": 2
+        },
+        {
+          "name": "Kid 2",
+          "role": "kid",
+          "avatar": "🐹",
+          "colorIdx": 3
+        }
+      ],
+      "familyCode": "EEVA4W",
+      "chores": [
+        {
+          "id": 1,
+          "name": "smile",
+          "freq": "once",
+          "assignees": [
+            "Kid 1"
+          ],
+          "stars": 3,
+          "status": "pending",
+          "photo": null
+        },
+        {
+          "id": 2,
+          "name": "clean room",
+          "freq": "once",
+          "assignees": [
+            "Kid 1"
+          ],
+          "stars": 1,
+          "status": "pending",
+          "photo": null
+        }
+      ],
+      "rewards": [
+        {
+          "id": 1,
+          "name": "Extra screen time (30 min)",
+          "icon": "📱",
+          "cost": 3
+        },
+        {
+          "id": 2,
+          "name": "Pick whats for dinner",
+          "icon": "🍕",
+          "cost": 5
+        },
+        {
+          "id": 3,
+          "name": "Stay up 30 min late",
+          "icon": "🌙",
+          "cost": 4
+        },
+        {
+          "id": 4,
+          "name": "Movie night pick",
+          "icon": "🎬",
+          "cost": 6
+        },
+        {
+          "id": 5,
+          "name": "Skip one chore",
+          "icon": "🎉",
+          "cost": 8
+        }
+      ],
+      "spent": {},
+      "deductions": [],
+      "redemptions": [],
+      "friends": [],
+      "friendRequests": {
+        "sent": [],
+        "received": [
+          "fam_1779895579246_yjmtw"
+        ]
+      },
+      "friendSuggestions": [],
+      "nextChoreId": 3,
+      "nextRewardId": 6
+    },
+    "fam_1778446459440_mvtym": {
+      "name": "Test Family",
+      "emoji": "🏠",
+      "members": [
+        {
+          "name": "Parent 1",
+          "role": "parent",
+          "avatar": "🐼",
+          "colorIdx": 0
+        },
+        {
+          "name": "Parent 2",
+          "role": "parent",
+          "avatar": "🐴",
+          "colorIdx": 1
+        },
+        {
+          "name": "Kid 1",
+          "role": "kid",
+          "avatar": "🐬",
+          "colorIdx": 2
+        },
+        {
+          "name": "Kid 2",
+          "role": "kid",
+          "avatar": "🐹",
+          "colorIdx": 3
+        }
+      ],
+      "familyCode": "SWJHZP",
+      "chores": [],
+      "rewards": [
+        {
+          "id": 1,
+          "name": "Extra screen time (30 min)",
+          "icon": "📱",
+          "cost": 3
+        },
+        {
+          "id": 2,
+          "name": "Pick whats for dinner",
+          "icon": "🍕",
+          "cost": 5
+        },
+        {
+          "id": 3,
+          "name": "Stay up 30 min late",
+          "icon": "🌙",
+          "cost": 4
+        },
+        {
+          "id": 4,
+          "name": "Movie night pick",
+          "icon": "🎬",
+          "cost": 6
+        },
+        {
+          "id": 5,
+          "name": "Skip one chore",
+          "icon": "🎉",
+          "cost": 8
+        }
+      ],
+      "spent": {},
+      "deductions": [],
+      "redemptions": [],
+      "friends": [],
+      "friendRequests": {
+        "sent": [],
+        "received": []
+      },
+      "friendSuggestions": [],
+      "nextChoreId": 1,
+      "nextRewardId": 6,
+      "apps": [
+        "chores",
+        "bank"
+      ],
+      "bank": {
+        "interestRate": 5,
+        "interestPeriod": "weekly",
+        "accounts": {
+          "Kid 1": {
+            "spending": 0,
+            "savings": 0,
+            "transactions": [],
+            "nextTxId": 1
+          },
+          "Kid 2": {
+            "spending": 0,
+            "savings": 0,
+            "transactions": [],
+            "nextTxId": 1
+          }
+        }
+      }
+    },
+    "fam_1779895579246_yjmtw": {
+      "name": "The @scentians",
+      "emoji": "🏠",
+      "members": [
+        {
+          "name": "Parent 1",
+          "role": "parent",
+          "avatar": "🐼",
+          "colorIdx": 0
+        },
+        {
+          "name": "Parent 2",
+          "role": "parent",
+          "avatar": "🐴",
+          "colorIdx": 1
+        },
+        {
+          "name": "Kid 1",
+          "role": "kid",
+          "avatar": "🐬",
+          "colorIdx": 2
+        },
+        {
+          "name": "Kid 2",
+          "role": "kid",
+          "avatar": "🐹",
+          "colorIdx": 3
+        }
+      ],
+      "familyCode": "888555",
+      "chores": [],
+      "rewards": [
+        {
+          "id": 1,
+          "name": "Extra screen time (30 min)",
+          "icon": "📱",
+          "cost": 3
+        },
+        {
+          "id": 2,
+          "name": "Pick whats for dinner",
+          "icon": "🍕",
+          "cost": 5
+        },
+        {
+          "id": 3,
+          "name": "Stay up 30 min late",
+          "icon": "🌙",
+          "cost": 4
+        },
+        {
+          "id": 4,
+          "name": "Movie night pick",
+          "icon": "🎬",
+          "cost": 6
+        },
+        {
+          "id": 5,
+          "name": "Skip one chore",
+          "icon": "🎉",
+          "cost": 8
+        }
+      ],
+      "spent": {},
+      "deductions": [],
+      "redemptions": [],
+      "friends": [
+        "fam_1779898628357_pre9a"
+      ],
+      "friendRequests": {
+        "sent": [
+          "fam_1777159875144_izn8t"
+        ],
+        "received": []
+      },
+      "friendSuggestions": [],
+      "nextChoreId": 1,
+      "nextRewardId": 6,
+      "apps": [
+        "chores",
+        "bank"
+      ],
+      "bank": {
+        "interestRate": 5,
+        "interestPeriod": "weekly",
+        "accounts": {
+          "Kid 1": {
+            "spending": 0,
+            "savings": 0,
+            "transactions": [],
+            "nextTxId": 1
+          },
+          "Kid 2": {
+            "spending": 0,
+            "savings": 0,
+            "transactions": [],
+            "nextTxId": 1
+          }
+        }
+      },
+      "hasSeenIntro": true,
+      "hasSeenBankIntro": true
+    },
+    "fam_1779897724543_o4tdb": {
+      "name": "the hallls",
+      "emoji": "🏠",
+      "members": [
+        {
+          "name": "Parent 1",
+          "role": "parent",
+          "avatar": "🐼",
+          "colorIdx": 0
+        },
+        {
+          "name": "Parent 2",
+          "role": "parent",
+          "avatar": "🐴",
+          "colorIdx": 1
+        },
+        {
+          "name": "Kid 1",
+          "role": "kid",
+          "avatar": "🐬",
+          "colorIdx": 2
+        },
+        {
+          "name": "Kid 2",
+          "role": "kid",
+          "avatar": "🐹",
+          "colorIdx": 3
+        }
+      ],
+      "familyCode": "TV658H",
+      "chores": [],
+      "rewards": [
+        {
+          "id": 1,
+          "name": "Extra screen time (30 min)",
+          "icon": "📱",
+          "cost": 3
+        },
+        {
+          "id": 2,
+          "name": "Pick whats for dinner",
+          "icon": "🍕",
+          "cost": 5
+        },
+        {
+          "id": 3,
+          "name": "Stay up 30 min late",
+          "icon": "🌙",
+          "cost": 4
+        },
+        {
+          "id": 4,
+          "name": "Movie night pick",
+          "icon": "🎬",
+          "cost": 6
+        },
+        {
+          "id": 5,
+          "name": "Skip one chore",
+          "icon": "🎉",
+          "cost": 8
+        }
+      ],
+      "spent": {},
+      "deductions": [],
+      "redemptions": [],
+      "friends": [],
+      "friendRequests": {
+        "sent": [],
+        "received": []
+      },
+      "friendSuggestions": [
+        "fam_1779895579246_yjmtw"
+      ],
+      "nextChoreId": 1,
+      "nextRewardId": 6,
+      "apps": [
+        "chores",
+        "bank"
+      ],
+      "bank": {
+        "interestRate": 5,
+        "interestPeriod": "weekly",
+        "accounts": {
+          "Kid 1": {
+            "spending": 0,
+            "savings": 0,
+            "transactions": [],
+            "nextTxId": 1
+          },
+          "Kid 2": {
+            "spending": 0,
+            "savings": 0,
+            "transactions": [],
+            "nextTxId": 1
+          }
+        }
+      }
+    },
+    "fam_1779898628357_pre9a": {
+      "name": "The Halls",
+      "emoji": "🏠",
+      "members": [
+        {
+          "name": "Parent 1",
+          "role": "parent",
+          "avatar": "🐼",
+          "colorIdx": 0
+        },
+        {
+          "name": "Parent 2",
+          "role": "parent",
+          "avatar": "🐴",
+          "colorIdx": 1
+        },
+        {
+          "name": "Kid 1",
+          "role": "kid",
+          "avatar": "🐬",
+          "colorIdx": 2
+        },
+        {
+          "name": "Kid 2",
+          "role": "kid",
+          "avatar": "🐹",
+          "colorIdx": 3
+        }
+      ],
+      "familyCode": "86GDB9",
+      "chores": [
+        {
+          "id": 1,
+          "name": "Clear the stairs",
+          "freq": "daily",
+          "assignees": [
+            "Kid 1",
+            "Kid 2"
+          ],
+          "stars": 1,
+          "status": "waiting",
+          "photo": null,
+          "comment": "yay"
+        },
+        {
+          "id": 2,
+          "name": "Tidy your room",
+          "freq": "weekly",
+          "assignees": [
+            "Kid 1",
+            "Kid 2"
+          ],
+          "stars": 1,
+          "status": "pending",
+          "photo": null
+        },
+        {
+          "id": 3,
+          "name": "Unload the dishes",
+          "freq": "weekly",
+          "assignees": [
+            "Anyone"
+          ],
+          "stars": 2,
+          "status": "pending",
+          "photo": null
+        },
+        {
+          "id": 4,
+          "name": "Sweep the garage",
+          "freq": "weekly",
+          "assignees": [
+            "Anyone"
+          ],
+          "stars": 1,
+          "status": "pending",
+          "photo": null
+        }
+      ],
+      "rewards": [
+        {
+          "id": 1,
+          "name": "Extra screen time (30 min)",
+          "icon": "📱",
+          "cost": 3
+        },
+        {
+          "id": 2,
+          "name": "Pick whats for dinner",
+          "icon": "🍕",
+          "cost": 5
+        },
+        {
+          "id": 3,
+          "name": "Stay up 30 min late",
+          "icon": "🌙",
+          "cost": 4
+        },
+        {
+          "id": 4,
+          "name": "Movie night pick",
+          "icon": "🎬",
+          "cost": 6
+        },
+        {
+          "id": 5,
+          "name": "Skip one chore",
+          "icon": "🎉",
+          "cost": 8
+        }
+      ],
+      "spent": {},
+      "deductions": [],
+      "redemptions": [],
+      "friends": [
+        "fam_1779895579246_yjmtw"
+      ],
+      "friendRequests": {
+        "sent": [],
+        "received": []
+      },
+      "friendSuggestions": [],
+      "nextChoreId": 5,
+      "nextRewardId": 6,
+      "apps": [
+        "chores",
+        "bank"
+      ],
+      "bank": {
+        "interestRate": 5,
+        "interestPeriod": "weekly",
+        "accounts": {
+          "Kid 1": {
+            "spending": 2,
+            "savings": 2,
+            "transactions": [
+              {
+                "id": 2,
+                "date": "2026-05-27T16:32:55.458Z",
+                "type": "transfer",
+                "amount": 2,
+                "note": "",
+                "by": "Kid 1"
+              },
+              {
+                "id": 1,
+                "date": "2026-05-27T16:32:19.492Z",
+                "type": "deposit",
+                "amount": 4,
+                "note": "mowing cally's lawn",
+                "by": "Parent 1"
+              }
+            ],
+            "nextTxId": 3
+          },
+          "Kid 2": {
+            "spending": 0,
+            "savings": 0,
+            "transactions": [],
+            "nextTxId": 1
+          }
+        }
+      },
+      "hasSeenIntro": true,
+      "hasSeenBankIntro": true
+    }
+  },
+  "passwords": {
+    "fam_1772985335878_58iq0:Dad": "luc3r0",
+    "fam_1772985335878_58iq0:Mom": "dotshafdicklove",
+    "fam_1773012906749_d7z4s:Parent 2": "tester",
+    "fam_1777159875144_izn8t:Parent 1": "smile",
+    "fam_1779895579246_yjmtw:Parent 1": "dotdot",
+    "fam_1779898628357_pre9a:Parent 1": "luc3r0"
+  }
+}
