@@ -6,7 +6,8 @@ const path = require("path");
 const { DatabaseSync } = require("node:sqlite");
 
 const DATA_FILE = path.join(__dirname, "data.json");
-const DB_FILE = path.join(__dirname, "data.db");
+const DB_DIR = process.env.RAILWAY_VOLUME_MOUNT_PATH || __dirname;
+const DB_FILE = path.join(DB_DIR, "data.db");
 
 if (!fs.existsSync(DATA_FILE)) {
   console.log("No data.json found — nothing to migrate.");
